@@ -1,7 +1,7 @@
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
-import { RegisterPage } from '@/pages/auth/RegisterPage';
+import { LegacyInquiryRedirect, RegisterPage } from '@/pages/auth/RegisterPage';
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
 import { GuestRoute } from '@/routes/GuestRoute';
 import { PATHS } from '@/routes/paths';
@@ -16,14 +16,18 @@ export const authRoutes: RouteObject[] = [
         children: [
           { path: PATHS.login, element: <LoginPage /> },
           { path: PATHS.forgotPassword, element: <ForgotPasswordPage /> },
-          { path: PATHS.register, element: <RegisterPage /> },
           { path: '/auth', element: <Navigate to={PATHS.login} replace /> },
         ],
       },
     ],
   },
+  { path: PATHS.register, element: <LegacyInquiryRedirect /> },
+  { element: <AuthLayout wide />, children: [{ path: PATHS.inquiry, element: <RegisterPage /> }] },
   {
     element: <AuthLayout />,
-    children: [{ path: PATHS.resetPassword, element: <ResetPasswordPage /> }],
+    children: [
+      { path: PATHS.resetPassword, element: <ResetPasswordPage /> },
+      { path: PATHS.createPassword, element: <ResetPasswordPage setup /> },
+    ],
   },
 ];

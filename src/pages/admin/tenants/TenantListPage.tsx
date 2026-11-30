@@ -1,3 +1,4 @@
+import { invitationMessage } from '@/types/accountInvitation';
 import { Card } from '@/components/common/Card';
 import { Dropdown } from '@/components/common/Dropdown';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -103,8 +104,8 @@ export function TenantListPage() {
         await tenantService.updateTenant(editing.id, values, propertyIds);
         toast('success', 'Tenant updated successfully.');
       } else {
-        await tenantService.createTenant(values);
-        toast('success', 'Tenant created successfully.');
+        const created = await tenantService.createTenant(values);
+        toast('success', 'Tenant created successfully.', invitationMessage(created.invitationStatus));
       }
       setFormOpen(false);
       setEditing(null);

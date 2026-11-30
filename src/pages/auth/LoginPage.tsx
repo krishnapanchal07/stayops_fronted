@@ -120,8 +120,8 @@ export function LoginPage() {
       </p>
       <p className="typo-secondary mt-3 text-center">
         New here?{' '}
-        <Link to={PATHS.register} className="font-medium text-primary hover:underline">
-          Sign up
+        <Link to={PATHS.inquiry} className="font-medium text-primary hover:underline">
+          Create inquiry
         </Link>
       </p>
     </div>

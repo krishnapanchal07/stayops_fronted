@@ -1,4 +1,5 @@
 import type { RoomImage, RoomType, SharingType } from '@/types/room';
+import type { TenantFormValues } from '@/types/tenant';
 
 export const InquiryStatus = {
   SUBMITTED: 'SUBMITTED',
@@ -55,7 +56,11 @@ export interface InquiryStatusEvent {
 }
 
 export interface Inquiry {
-  kind?: 'ROOM' | 'tenant' | 'owner' | 'staff';
+  kind?: 'ROOM' | 'GENERAL' | 'tenant' | 'owner' | 'staff';
+  applicantType?: keyof typeof APPLICANT_LABELS | null;
+  preferredCity?: string | null;
+  gender?: string;
+  interestedJobRole?: string | null;
   id: string;
   firstName: string;
   lastName: string;
@@ -71,7 +76,7 @@ export interface Inquiry {
   bedNumber: string | null;
   listingTitle: string;
   sharingType: SharingType | null;
-  monthlyRent: number;
+  monthlyRent: number | null;
   preferredMoveIn: string | null;
   message: string;
   status: InquiryStatus;
@@ -85,6 +90,28 @@ export interface InquiryFilters {
   query: string;
   propertyId: string;
   status: InquiryStatus | '';
+  applicantType?: string;
+  preferredCity?: string;
+}
+
+export const APPLICANT_LABELS = {
+  STUDENT: 'Student',
+  WORKING_PROFESSIONAL: 'Working Professional',
+  STAFF_APPLICANT: 'Staff Applicant',
+  OTHER: 'Other',
+} as const;
+
+export interface PublicInquiry {
+  name: string;
+  email: string;
+  phone: string;
+  gender: string;
+  applicantType: keyof typeof APPLICANT_LABELS;
+  preferredCity?: string;
+  propertyId?: string;
+  preferredMoveIn?: string;
+  interestedJobRole?: string;
+  message: string;
 }
 
 export interface InquiryFormValues {
@@ -92,6 +119,8 @@ export interface InquiryFormValues {
   lastName: string;
   email: string;
   phone: string;
+  gender: string;
+  applicantType: 'STUDENT' | 'WORKING_PROFESSIONAL';
   preferredMoveIn: string;
   message: string;
 }
@@ -135,6 +164,6 @@ export interface AvailableBedListing {
 }
 
 export interface ConvertInquiryOptions {
-  allocateBed: boolean;
+  tenant: TenantFormValues;
   actor: string;
 }

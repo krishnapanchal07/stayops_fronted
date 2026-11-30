@@ -1,3 +1,4 @@
+import type { AccountInvitation } from '@/types/accountInvitation';
 import { RoleCode } from '@/constants/roles';
 import type { Address, EmergencyContact } from '@/types/tenant';
 
@@ -54,7 +55,7 @@ export const STAFF_DEPARTMENT_BY_ROLE: Record<StaffRole, StaffDepartment> = {
   [StaffRole.MAINTENANCE]: StaffDepartment.MAINTENANCE,
 };
 
-export interface Staff {
+export interface Staff extends AccountInvitation {
   accountLinkPending?: boolean;
   accountEnabled?: boolean;
   id: string;

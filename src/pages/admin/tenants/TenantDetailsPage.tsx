@@ -1,3 +1,4 @@
+import { accountStatusLabels, invitationMessage } from '@/types/accountInvitation';
 import { Avatar } from '@/components/common/Avatar';
 import { Card, CardHeader } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -158,12 +159,12 @@ export function TenantDetailsPage() {
                 <StatusPill value={TENANT_STATUS_LABELS[tenant.status]} />
                 {canEdit ? (
                   <>
-                    {user?.roleId === 'SUPER_ADMIN' ? <Button variant="outline" disabled={inviting} onClick={async () => {
+                    {user?.roleId === 'SUPER_ADMIN' && tenant.accountStatus !== 'CONFIGURED' && tenant.accountStatus !== 'DISABLED' ? <Button variant="outline" disabled={inviting} onClick={async () => {
                       if (inviting) return;
                       setInviting(true);
                       try {
                         const result = await tenantService.inviteTenant(tenant.id);
-                        toast('success', result.message);
+                        toast(result.invitationStatus === 'SENT' ? 'success' : 'info', invitationMessage(result.invitationStatus)); reload();
                       } catch (cause) {
                         toast('error', cause instanceof Error ? cause.message : 'Unable to send invitation.');
                       } finally { setInviting(false); }
@@ -185,6 +186,7 @@ export function TenantDetailsPage() {
           />
 
           <div className="space-y-5">
+            {tenant.accountStatus ? <p className="typo-secondary">{accountStatusLabels[tenant.accountStatus]} · {invitationMessage(tenant.invitationStatus)}</p> : null}
             <Card>
               <div className="flex flex-wrap items-center gap-4">
                 <Avatar src={tenant.profileImage} name={tenant.fullName} size="lg" />

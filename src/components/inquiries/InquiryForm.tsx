@@ -1,7 +1,9 @@
 import { TextInput } from '@/components/forms/TextInput';
+import { Select } from '@/components/forms/Select';
 import { Textarea } from '@/components/forms/Textarea';
 import { Button } from '@/components/ui/Button';
 import type { InquiryFormValues } from '@/types/inquiry';
+import { TENANT_GENDER_LABELS } from '@/types/tenant';
 import { emptyInquiryForm, validateInquiryForm, type InquiryFormErrors } from '@/utils/inquiryValidation';
 import { formatINR } from '@/utils/format';
 import { useState, type FormEvent } from 'react';
@@ -87,14 +89,23 @@ export function InquiryForm({
         required
       />
       <TextInput
-        label="Phone"
+        label="Mobile number (+91)"
         name="phone"
-        maxLength={20}
+        type="tel"
+        maxLength={32}
         value={values.phone}
         onChange={(event) => update('phone', event.target.value)}
         error={errors.phone}
         required
       />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Select label="Gender" name="gender" value={values.gender} required error={errors.gender}
+          options={Object.entries(TENANT_GENDER_LABELS).map(([value, label]) => ({ value, label }))}
+          onChange={(event) => update('gender', event.target.value)} />
+        <Select label="I am a" name="applicantType" value={values.applicantType} required
+          options={[{ value: 'STUDENT', label: 'Student' }, { value: 'WORKING_PROFESSIONAL', label: 'Working Professional' }]}
+          onChange={(event) => update('applicantType', event.target.value as InquiryFormValues['applicantType'])} />
+      </div>
       <TextInput
         label="Preferred move-in"
         name="preferredMoveIn"

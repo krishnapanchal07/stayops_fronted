@@ -261,7 +261,7 @@ export function LandingCTA() {
           <Link className="so-button" to={PATHS.findRoom}>
             Explore Rooms <ArrowUpRight size={18} />
           </Link>
-          <Link className="so-button so-button-outline" to={PATHS.register}>
+          <Link className="so-button so-button-outline" to={PATHS.inquiry}>
             Get Started <ArrowUpRight size={18} />
           </Link>
         </div>

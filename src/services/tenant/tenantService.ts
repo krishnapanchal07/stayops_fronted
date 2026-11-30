@@ -1,3 +1,4 @@
+import type { AccountInvitation } from '@/types/accountInvitation';
 import { financeService } from '@/services/finance/financeService';
 /* eslint @typescript-eslint/no-unused-vars: ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }] -- Legacy arguments are retained for callers; authorization comes from the API. */
 import { workflowList, workflowRequest } from '@/services/http/workflows';
@@ -7,7 +8,7 @@ import { TenantStatus, type Tenant, type TenantActivityEvent, type TenantFilters
   type TenantFormValues, type TenantSummary, type TenantPaymentsSummary, type TenantComplaintsSummary } from '@/types/tenant';
 import { filterTenants } from '@/utils/tenantStats';
 
-function formPayload(values: TenantFormValues) {
+export function tenantFormPayload(values: TenantFormValues) {
   const { inquiryId: _inquiryId, ...data } = values;
   return { ...data, phone: data.phone.replace(/\D/g, ''), emergencyPhone: data.emergencyPhone.replace(/\D/g, ''),
     propertyId: data.propertyId || null, buildingId: data.buildingId || null, floorId: data.floorId || null,
@@ -52,8 +53,8 @@ export const tenantService = {
   updateMyProfile(_id: string, values: TenantProfileFormValues): Promise<Tenant> {
     return workflowRequest('patch', '/tenants/me', { ...values, phone: values.phone.replace(/\D/g, ''), emergencyPhone: values.emergencyPhone.replace(/\D/g, '') });
   },
-  createTenant(values: TenantFormValues): Promise<Tenant> { return workflowRequest('post', '/tenants', formPayload(values)); },
-  updateTenant(id: string, values: TenantFormValues, _propertyIds?: string[]): Promise<Tenant> { return workflowRequest('patch', `/tenants/${encodeURIComponent(id)}`, formPayload(values)); },
+  createTenant(values: TenantFormValues): Promise<Tenant> { return workflowRequest('post', '/tenants', tenantFormPayload(values)); },
+  updateTenant(id: string, values: TenantFormValues, _propertyIds?: string[]): Promise<Tenant> { return workflowRequest('patch', `/tenants/${encodeURIComponent(id)}`, tenantFormPayload(values)); },
   activateTenant(id: string): Promise<Tenant> { return this.changeTenantStatus(id, TenantStatus.ACTIVE); },
   deactivateTenant(id: string): Promise<Tenant> { return this.changeTenantStatus(id, TenantStatus.INACTIVE); },
   changeTenantStatus(id: string, status: TenantStatus, _propertyIds?: string[]): Promise<Tenant> { return workflowRequest('patch', `/tenants/${encodeURIComponent(id)}/status`, { status }); },
@@ -61,6 +62,6 @@ export const tenantService = {
     return workflowRequest('post', `/tenants/${encodeURIComponent(id)}/allocate`, { roomId: input.roomId, bedId: input.bedId, moveInDate: input.moveInDate });
   },
   checkoutTenant(id: string, moveOutDate: string): Promise<Tenant> { return workflowRequest('post', `/tenants/${encodeURIComponent(id)}/checkout`, { moveOutDate }); },
-  inviteTenant(id: string): Promise<{ message: string }> { return workflowRequest('post', `/tenants/${encodeURIComponent(id)}/invite`); },
+  inviteTenant(id: string): Promise<AccountInvitation> { return workflowRequest('post', `/tenants/${encodeURIComponent(id)}/invite`); },
   acceptInvitation(token: string): Promise<Tenant> { return workflowRequest('post', '/tenants/accept-invitation', { token }); },
 };

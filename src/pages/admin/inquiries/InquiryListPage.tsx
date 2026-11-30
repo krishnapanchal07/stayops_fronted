@@ -1,10 +1,10 @@
+import { invitationMessage } from '@/types/accountInvitation';
 import { PageHeader } from '@/components/common/PageHeader';
-import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { StatusPill } from '@/components/dashboard/StatusPill';
-import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { Select } from '@/components/forms/Select';
+import { SearchInput } from '@/components/forms/SearchInput';
 import { ConvertInquiryModal } from '@/components/inquiries/ConvertInquiryModal';
 import { InquiryStatusModal } from '@/components/inquiries/InquiryStatusModal';
 import { DataTable } from '@/components/tables/DataTable';
@@ -12,18 +12,19 @@ import { Dropdown } from '@/components/common/Dropdown';
 import { IconButton } from '@/components/ui/IconButton';
 import { Permission } from '@/constants/permissions';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
+import { useFinanceTable } from '@/hooks/useFinanceTable';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useHasPermission } from '@/hooks/useHasPermission';
 import { useToast } from '@/hooks/useToast';
 import { inquiryDetailPath, PATHS, wardenInquiryDetailPath } from '@/routes/paths';
 import { inquiryService } from '@/services/inquiry/inquiryService';
 import { propertyService } from '@/services/property/propertyService';
-import { INQUIRY_STATUS_LABELS, InquiryStatus, type Inquiry, type InquiryFilters } from '@/types/inquiry';
+import { APPLICANT_LABELS, INQUIRY_STATUS_LABELS, InquiryStatus, type Inquiry, type InquiryFilters } from '@/types/inquiry';
 import type { DataTableColumn } from '@/types/ui';
-import { formatINR, formatPhone, formatShortDate } from '@/utils/format';
-import { allowedInquiryTransitions, emptyInquiryFilters, filterInquiries, summarizeInquiries } from '@/utils/inquiryStats';
+import { formatPhone, formatShortDate } from '@/utils/format';
+import { allowedInquiryTransitions, emptyInquiryFilters } from '@/utils/inquiryStats';
 import { MoreHorizontal } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export function InquiryListPage() {
@@ -39,35 +40,26 @@ export function InquiryListPage() {
 
   const propertyIds = isWarden ? user?.propertyIds : undefined;
 
-  const inquiriesLoader = useCallback(() => inquiryService.getInquiries(propertyIds), [propertyIds]);
   const propertiesLoader = useCallback(async () => {
     const properties = await propertyService.getProperties();
     if (!propertyIds?.length) return properties;
     return properties.filter((property) => propertyIds.includes(property.id));
   }, [propertyIds]);
-  const { data, status, error, reload } = useAsyncResource(inquiriesLoader);
   const { data: properties } = useAsyncResource(propertiesLoader);
+  const { data: locations } = useAsyncResource(inquiryService.getPublicLocations);
+  const summaryResource = useAsyncResource(inquiryService.getInquirySummary);
 
   const [filters, setFilters] = useState<InquiryFilters>(emptyInquiryFilters());
+  const table = useFinanceTable<Inquiry>('/inquiries', { ...filters });
+  const { status, error } = table;
+  const reload = () => { table.reload(); summaryResource.reload(); };
   const [statusTarget, setStatusTarget] = useState<Inquiry | null>(null);
   const [statusSaving, setStatusSaving] = useState(false);
   const [convertTarget, setConvertTarget] = useState<Inquiry | null>(null);
   const [convertSaving, setConvertSaving] = useState(false);
-  const [bedAvailable, setBedAvailable] = useState(false);
 
-  const inquiries = useMemo(() => data ?? [], [data]);
-  const filtered = useMemo(() => filterInquiries(inquiries, filters), [filters, inquiries]);
-  const summary = useMemo(() => summarizeInquiries(inquiries), [inquiries]);
+  const summary = summaryResource.data;
 
-  const openConvert = async (inquiry: Inquiry) => {
-    try {
-      const availability = inquiry.bedId ? await inquiryService.getInventoryAvailability() : null;
-      setBedAvailable(Boolean(inquiry.bedId && availability?.[inquiry.roomId]?.[inquiry.bedId]));
-      setConvertTarget(inquiry);
-    } catch (cause) {
-      toast('error', cause instanceof Error ? cause.message : 'Unable to check bed availability.');
-    }
-  };
 
   const columns: DataTableColumn<Inquiry>[] = [
     {
@@ -78,24 +70,25 @@ export function InquiryListPage() {
       render: (row) => <span className="font-semibold text-text">{row.fullName}</span>,
     },
     {
-      id: 'room',
-      header: 'Room / Bed',
-      accessor: 'listingTitle',
+      id: 'email',
+      header: 'Email',
+      accessor: 'email',
       sortable: true,
     },
-    { id: 'property', header: 'Property', accessor: 'propertyName', sortable: true },
+    { id: 'property', header: 'Preferred location / PG', accessor: 'propertyName', sortable: true,
+      render: (row) => [row.preferredCity, row.propertyId && row.propertyName].filter(Boolean).join(' · ') || '—' },
     {
       id: 'phone',
       header: 'Phone',
       accessor: 'phone',
-      render: (row) => formatPhone(row.phone),
+      render: (row) => row.phone ? formatPhone(row.phone) : '—',
     },
     {
-      id: 'rent',
-      header: 'Rent',
-      accessor: 'monthlyRent',
+      id: 'applicantType',
+      header: 'Applicant type',
+      accessor: 'applicantType',
       sortable: true,
-      render: (row) => formatINR(row.monthlyRent),
+      render: (row) => row.applicantType ? APPLICANT_LABELS[row.applicantType] : '—',
     },
     {
       id: 'createdAt',
@@ -127,8 +120,8 @@ export function InquiryListPage() {
             ...(canManage && allowedInquiryTransitions(row.status).length > 0
               ? [{ id: 'status', label: 'Change Status', onSelect: () => setStatusTarget(row) }]
               : []),
-            ...(canConvert && row.kind === 'ROOM' && row.status === InquiryStatus.APPROVED
-              ? [{ id: 'convert', label: 'Convert to Tenant', onSelect: () => void openConvert(row) }]
+            ...(canConvert && (row.kind === 'ROOM' || row.applicantType === 'STUDENT' || row.applicantType === 'WORKING_PROFESSIONAL') && row.status === InquiryStatus.APPROVED
+              ? [{ id: 'convert', label: 'Convert to Tenant', onSelect: () => setConvertTarget(row) }]
               : []),
           ]}
         />
@@ -140,23 +133,21 @@ export function InquiryListPage() {
     <div>
       <PageHeader
         title="Inquiries"
-        description="Review visitor and student inquiries before they become tenants."
+        description="Review accommodation and staff inquiries."
         breadcrumbs={[{ label: 'Home', href: homeHref }, { label: 'Inquiries' }]}
       />
 
-      {status === 'loading' ? <DashboardSkeleton /> : null}
       {status === 'error' ? (
         <ErrorState description={error ?? 'Unable to load inquiries.'} onRetry={reload} />
       ) : null}
 
-      {status === 'success' ? (
         <div className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {summary ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard metric={{ id: 'submitted', label: 'Submitted', value: String(summary.submitted), tone: 'warning' }} />
             <StatCard metric={{ id: 'pipeline', label: 'In Review', value: String(summary.contacted + summary.shortlisted), tone: 'info' }} />
             <StatCard metric={{ id: 'approved', label: 'Approved', value: String(summary.approved), tone: 'primary' }} />
             <StatCard metric={{ id: 'converted', label: 'Converted', value: String(summary.converted), tone: 'success' }} />
-          </div>
+          </div> : null}
 
           <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2">
             <Select
@@ -181,20 +172,25 @@ export function InquiryListPage() {
                 setFilters((current) => ({ ...current, status: event.target.value as InquiryFilters['status'] }))
               }
             />
+            <Select label="Applicant type" name="applicantType" value={filters.applicantType ?? ''}
+              options={[{ value: '', label: 'All applicant types' }, ...Object.entries(APPLICANT_LABELS).map(([value, label]) => ({ value, label }))]}
+              onChange={(event) => setFilters((current) => ({ ...current, applicantType: event.target.value }))} />
+            <Select label="Preferred location" name="preferredCity" value={filters.preferredCity ?? ''}
+              options={[{ value: '', label: 'All locations' }, ...(locations ?? []).map((name) => ({ value: name, label: name }))]}
+              onChange={(event) => setFilters((current) => ({ ...current, preferredCity: event.target.value }))} />
+            <SearchInput aria-label="Search inquiries" placeholder="Search name, email or phone" value={table.search}
+              onChange={(event) => table.setSearch(event.target.value)} />
           </div>
 
-          {filtered.length === 0 ? (
-            <EmptyState title="No inquiries found" description="New Find Room inquiries will appear here." />
-          ) : (
+          {status !== 'error' ? (
             <DataTable
               columns={columns}
-              data={filtered}
+              data={table.data?.items ?? []}
               rowKey={(row) => row.id}
-              searchPlaceholder="Search name, email, room…"
+              {...table.tableProps}
             />
-          )}
+          ) : null}
         </div>
-      ) : null}
 
       <InquiryStatusModal
         key={statusTarget ? `${statusTarget.id}-${statusTarget.status}` : 'status-closed'}
@@ -222,22 +218,21 @@ export function InquiryListPage() {
         key={convertTarget?.id ?? 'convert-closed'}
         open={Boolean(convertTarget)}
         inquiry={convertTarget}
-        bedAvailable={bedAvailable}
         submitting={convertSaving}
         onClose={() => setConvertTarget(null)}
-        onSubmit={async (allocateBed) => {
+        onSubmit={async (tenant) => {
           if (!convertTarget) return;
           setConvertSaving(true);
           try {
             const result = await inquiryService.convertInquiryToTenant(
               convertTarget.id,
               {
-                allocateBed,
+                tenant,
                 actor: user?.name ?? 'StayOps Admin',
               },
               propertyIds,
             );
-            toast('success', 'Tenant created', `${result.tenant.fullName} is now in onboarding.`);
+            toast('success', 'Tenant created', invitationMessage(result.tenant.invitationStatus));
             setConvertTarget(null);
             reload();
             navigate(isWarden ? `/warden/tenants/${result.tenant.id}` : `/admin/tenants/${result.tenant.id}`);

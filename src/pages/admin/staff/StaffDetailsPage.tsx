@@ -1,3 +1,4 @@
+import { accountStatusLabels, invitationMessage } from '@/types/accountInvitation';
 import { Avatar } from '@/components/common/Avatar';
 import { Card, CardHeader } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -100,10 +101,10 @@ export function StaffDetailsPage() {
             actions={
               <div className="flex flex-wrap items-center gap-3">
                 <StatusPill value={STAFF_STATUS_LABELS[staff.status]} />
-                {user?.roleId === 'SUPER_ADMIN' ? <Button variant="outline" disabled={inviting || (!staff.accountLinkPending && !staff.accountEnabled)} onClick={async () => {
+                {user?.roleId === 'SUPER_ADMIN' && staff.accountStatus !== 'CONFIGURED' ? <Button variant="outline" disabled={inviting || (!staff.accountLinkPending && !staff.accountEnabled)} onClick={async () => {
                   if (inviting) return;
                   setInviting(true);
-                  try { const result = await staffService.resendInvitation(staff.id); toast('success', result.message); }
+                  try { const result = await staffService.resendInvitation(staff.id); toast(result.invitationStatus === 'SENT' ? 'success' : 'info', invitationMessage(result.invitationStatus)); reload(); }
                   catch (cause) { toast('error', cause instanceof Error ? cause.message : 'Unable to resend invitation.'); }
                   finally { setInviting(false); }
                 }}>{inviting ? 'Sending…' : 'Resend invitation'}</Button> : null}
@@ -122,6 +123,7 @@ export function StaffDetailsPage() {
             showBack
           />
 
+          {staff.accountStatus ? <p className="typo-secondary mb-4">{accountStatusLabels[staff.accountStatus]} · {invitationMessage(staff.invitationStatus)}</p> : null}
           {staff.accountLinkPending ? <p role="status" className="mb-4 rounded-xl bg-warning-soft p-4 text-sm">This existing account must accept the email invitation before the proposed property assignments take effect. Its current password and access are unchanged.</p> : null}
           <div className="grid gap-5 lg:grid-cols-3">
             <div className="space-y-5 lg:col-span-2">

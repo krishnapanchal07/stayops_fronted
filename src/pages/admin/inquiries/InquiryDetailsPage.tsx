@@ -1,3 +1,4 @@
+import { invitationMessage } from '@/types/accountInvitation';
 import { Card, CardHeader } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
@@ -13,7 +14,8 @@ import { useHasPermission } from '@/hooks/useHasPermission';
 import { useToast } from '@/hooks/useToast';
 import { PATHS, tenantDetailPath, wardenTenantDetailPath } from '@/routes/paths';
 import { inquiryService } from '@/services/inquiry/inquiryService';
-import { INQUIRY_STATUS_LABELS, InquiryStatus } from '@/types/inquiry';
+import { APPLICANT_LABELS, INQUIRY_STATUS_LABELS, InquiryStatus } from '@/types/inquiry';
+import { TENANT_GENDER_LABELS, type TenantGender } from '@/types/tenant';
 import { SHARING_TYPE_LABELS } from '@/types/room';
 import { formatINR, formatPhone, formatShortDate } from '@/utils/format';
 import { allowedInquiryTransitions, isOpenInquiry } from '@/utils/inquiryStats';
@@ -44,23 +46,8 @@ export function InquiryDetailsPage() {
   const [statusSaving, setStatusSaving] = useState(false);
   const [convertOpen, setConvertOpen] = useState(false);
   const [convertSaving, setConvertSaving] = useState(false);
-  const [bedAvailable, setBedAvailable] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
 
-  const openConvert = async () => {
-    if (!inquiry?.bedId) {
-      setBedAvailable(false);
-      setConvertOpen(true);
-      return;
-    }
-    try {
-      const availability = await inquiryService.getInventoryAvailability();
-      setBedAvailable(availability[inquiry.roomId]?.[inquiry.bedId] === true);
-      setConvertOpen(true);
-    } catch (cause) {
-      toast('error', cause instanceof Error ? cause.message : 'Unable to check bed availability.');
-    }
-  };
 
   const tenantPath = inquiry?.tenantId
     ? isWarden
@@ -103,8 +90,8 @@ export function InquiryDetailsPage() {
                   Change Status
                 </Button>
               ) : null}
-              {canConvert && inquiry.kind === 'ROOM' && inquiry.status === InquiryStatus.APPROVED ? (
-                <Button onClick={() => void openConvert()}>Convert to Tenant</Button>
+              {canConvert && (inquiry.kind === 'ROOM' || inquiry.applicantType === 'STUDENT' || inquiry.applicantType === 'WORKING_PROFESSIONAL') && inquiry.status === InquiryStatus.APPROVED ? (
+                <Button onClick={() => setConvertOpen(true)}>Convert to Tenant</Button>
               ) : null}
             </div>
           ) : undefined
@@ -123,7 +110,10 @@ export function InquiryDetailsPage() {
             <dl className="space-y-3 text-sm">
               <Detail label="Name" value={inquiry.fullName} />
               <Detail label="Email" value={inquiry.email} />
-              <Detail label="Phone" value={formatPhone(inquiry.phone)} />
+              <Detail label="Phone" value={inquiry.phone ? formatPhone(inquiry.phone) : 'Not provided'} />
+              <Detail label="Gender" value={TENANT_GENDER_LABELS[inquiry.gender as TenantGender] ?? 'Not provided'} />
+              <Detail label="Applicant type" value={inquiry.applicantType ? APPLICANT_LABELS[inquiry.applicantType] : 'Not provided'} />
+              <Detail label="Interested job role" value={inquiry.interestedJobRole ?? 'Not provided'} />
               <Detail label="Preferred move-in" value={formatShortDate(inquiry.preferredMoveIn)} />
               <div>
                 <dt className="text-muted">Status</dt>
@@ -138,9 +128,10 @@ export function InquiryDetailsPage() {
             <CardHeader title={inquiry.kind === 'ROOM' ? 'Requested Room' : 'General inquiry'} />
             <dl className="space-y-3 text-sm">
               <Detail label="Listing" value={inquiry.listingTitle} />
-              <Detail label="Property" value={inquiry.propertyName} />
+              <Detail label="Preferred location" value={inquiry.preferredCity ?? 'Not provided'} />
+              <Detail label="Property" value={inquiry.propertyId ? inquiry.propertyName : 'Not provided'} />
               <Detail label="Sharing" value={inquiry.sharingType ? SHARING_TYPE_LABELS[inquiry.sharingType] : 'Not applicable'} />
-              <Detail label="Rent" value={`${formatINR(inquiry.monthlyRent)} /month`} />
+              {inquiry.kind === 'ROOM' ? <Detail label="Rent" value={`${formatINR(inquiry.monthlyRent)} /month`} /> : null}
               <Detail label="Inquiry ID" value={inquiry.id} />
               {tenantPath ? (
                 <div>
@@ -156,8 +147,8 @@ export function InquiryDetailsPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Message" />
-            <p className="typo-secondary">{inquiry.message}</p>
+            <CardHeader title="Additional requirements" />
+            <p className="typo-secondary">{inquiry.message || 'Not provided'}</p>
           </Card>
 
           <Card>
@@ -212,22 +203,21 @@ export function InquiryDetailsPage() {
         key={inquiry?.id ?? 'convert-closed'}
         open={convertOpen}
         inquiry={inquiry}
-        bedAvailable={bedAvailable}
         submitting={convertSaving}
         onClose={() => setConvertOpen(false)}
-        onSubmit={async (allocateBed) => {
+        onSubmit={async (tenant) => {
           if (!inquiry) return;
           setConvertSaving(true);
           try {
             const result = await inquiryService.convertInquiryToTenant(
               inquiry.id,
               {
-                allocateBed,
+                tenant,
                 actor: user?.name ?? 'StayOps Admin',
               },
               isWarden ? user?.propertyIds : undefined,
             );
-            toast('success', 'Tenant created', `${result.tenant.fullName} is now in onboarding.`);
+            toast('success', 'Tenant created', invitationMessage(result.tenant.invitationStatus));
             setConvertOpen(false);
             navigate(isWarden ? wardenTenantDetailPath(result.tenant.id) : tenantDetailPath(result.tenant.id));
           } catch (cause) {

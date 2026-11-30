@@ -71,9 +71,13 @@ export const authService = {
     });
     return data.message;
   },
-  async resetPassword(token: string, newPassword: string): Promise<string> {
+  async validatePasswordLink(token: string, purpose: 'ACCOUNT_SETUP' | 'PASSWORD_RESET'): Promise<string> {
+    const { data } = await authClient.post<{ email: string }>('/auth/password-link/validate', { token, purpose });
+    return data.email;
+  },
+  async resetPassword(token: string, newPassword: string, setup = false): Promise<string> {
     await settleRefresh();
-    const { data } = await authClient.post<{ message: string }>('/auth/reset-password', {
+    const { data } = await authClient.post<{ message: string }>(setup ? '/auth/create-password' : '/auth/reset-password', {
       token,
       new_password: newPassword,
     });

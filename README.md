@@ -10,6 +10,39 @@ inventory, finance, complaints, and maintenance use FastAPI and PostgreSQL.
 See [backend setup](../Backend/README.md) for PostgreSQL, migrations, SMTP, environment
 settings, and secure administrator bootstrap.
 
+## Phase 7 inquiry and invitation workflows
+
+Use `/inquiry` for public leads. `/register` redirects there and preserves its
+query string. The responsive form shows accommodation preferences for students
+and working professionals, job preferences for staff applicants, and contact
+fields for other applicants. Locations and PGs come from publicly listed
+properties. The general inquiry page uses compact controls, StayOps validation
+toasts, and focus on the first invalid field. Room-specific inquiries retain
+their room and bed references.
+
+Admin and Warden inquiry pages use server-side search, filters, and pagination.
+Eligible approved accommodation inquiries open the existing tenant form with
+contact and preference prefills. The operator chooses the actual room and bed.
+Super Admin provisioning attempts an invitation automatically and shows the SMTP
+outcome on tenant and staff creation and detail screens. Authorized resends are
+available when an account still needs setup or mailbox confirmation.
+
+`/create-password` and `/reset-password` share the same form. Each validates its
+own token purpose and displays the registered email as read-only. Link tokens are
+kept in component memory and removed from the URL. Reopen the original email
+link after a reload. For an expired setup link, ask an administrator for a new
+invitation. For an expired reset link, use Forgot Password.
+
+Browser QA used a disposable PostgreSQL instance with captured email. It verified
+the legacy redirect, conditional fields, public PG options, inquiry submission,
+phone search, admin conversion with an explicit allocation, and opening the
+token-bound Create Password form. Password completion, rejection of token replay,
+and tenant sign-in were verified through the API. The full browser matrix was
+not exercised. After the form sizing update, the page fit without scrolling
+at 1440 × 768 and 1280 × 650. At 390 × 750 it scrolled vertically without
+horizontal overflow. The browser showed StayOps toasts for missing name,
+invalid email or mobile number, missing gender, and a past move-in date.
+
 ## Phase 6 complaint and maintenance operations
 
 Apply backend migration `0008_complaints` before starting the frontend. A tenant

@@ -52,10 +52,10 @@ export function DiscoveryLayout() {
                   Login
                 </Link>
                 <Link
-                  to={PATHS.register}
+                  to={PATHS.inquiry}
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-white hover:bg-primary-dark"
                 >
-                  Sign Up <ArrowUpRight size={15} />
+                  Create Inquiry <ArrowUpRight size={15} />
                 </Link>
               </>
             )}

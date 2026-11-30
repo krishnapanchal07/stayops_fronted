@@ -28,6 +28,7 @@ interface TenantFormProps {
   initialValues?: TenantFormValues;
   submitting?: boolean;
   canAssignRoom?: boolean;
+  fromInquiry?: boolean;
   onSubmit: (values: TenantFormValues) => Promise<void>;
   onCancel: () => void;
 }
@@ -56,6 +57,7 @@ export function TenantForm({
   initialValues,
   submitting = false,
   canAssignRoom = true,
+  fromInquiry = false,
   onSubmit,
   onCancel,
 }: TenantFormProps) {
@@ -148,7 +150,7 @@ export function TenantForm({
         <TextInput
           label="Email"
           name="email"
-          readOnly={mode === 'edit'}
+          readOnly={mode === 'edit' || fromInquiry}
           type="email"
           value={values.email}
           onChange={(event) => update('email', event.target.value)}

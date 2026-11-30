@@ -1,3 +1,4 @@
+import type { AccountInvitation } from '@/types/accountInvitation';
 export const TenantStatus = {
   PROSPECT: 'PROSPECT',
   ONBOARDING: 'ONBOARDING',
@@ -86,7 +87,7 @@ export interface TenantComplaintsSummary {
   lastComplaint: string | null;
 }
 
-export interface Tenant {
+export interface Tenant extends AccountInvitation {
   id: string;
   tenantCode: string;
   firstName: string;

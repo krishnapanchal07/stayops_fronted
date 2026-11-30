@@ -1,3 +1,4 @@
+import type { AccountInvitation } from '@/types/accountInvitation';
 import { workflowList, workflowRequest } from '@/services/http/workflows';
 import { StaffStatus, type Staff, type StaffFilters, type StaffFormValues, type StaffSummary } from '@/types/staff';
 
@@ -40,6 +41,6 @@ export const staffService = {
   activateStaff(id: string): Promise<Staff> { return this.changeStaffStatus(id, StaffStatus.ACTIVE); },
   deactivateStaff(id: string): Promise<Staff> { return this.changeStaffStatus(id, StaffStatus.INACTIVE); },
   updateAssignments(id: string, propertyIds: string[]): Promise<Staff> { return workflowRequest('patch', `/staff/${encodeURIComponent(id)}/assignments`, { propertyIds }); },
-  resendInvitation(id: string): Promise<{ message: string }> { return workflowRequest('post', `/staff/${encodeURIComponent(id)}/resend-invite`); },
+  resendInvitation(id: string): Promise<AccountInvitation> { return workflowRequest('post', `/staff/${encodeURIComponent(id)}/resend-invite`); },
   acceptInvitation(token: string): Promise<{ message: string }> { return workflowRequest('post', '/staff/accept-invitation', { token }); },
 };

@@ -33,8 +33,8 @@ export function BrowseLayout() {
                 <Link to={PATHS.login} className="text-sm font-medium text-text-secondary hover:text-text">
                   Login
                 </Link>
-                <Button size="sm" onClick={() => navigate(PATHS.register)}>
-                  Sign up
+                <Button size="sm" onClick={() => navigate(PATHS.inquiry)}>
+                  Create inquiry
                 </Button>
               </>
             )}

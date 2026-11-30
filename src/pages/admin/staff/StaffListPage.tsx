@@ -1,3 +1,4 @@
+import { invitationMessage } from '@/types/accountInvitation';
 import { Card } from '@/components/common/Card';
 import { Dropdown } from '@/components/common/Dropdown';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -88,8 +89,8 @@ export function StaffListPage() {
         await staffService.updateStaff(editing.id, values);
         toast('success', 'Staff updated successfully.');
       } else {
-        await staffService.createStaff(values);
-        toast('success', 'Staff added successfully.', 'A secure account invitation was sent to the staff email.');
+        const created = await staffService.createStaff(values);
+        toast('success', 'Staff added successfully.', invitationMessage(created.invitationStatus));
       }
       setFormOpen(false);
       setEditing(null);

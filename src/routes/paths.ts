@@ -6,6 +6,8 @@ export const PATHS = {
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
   register: '/register',
+  inquiry: '/inquiry',
+  createPassword: '/create-password',
   findRoom: '/find-room',
   publicPropertyDetail: '/find-room/properties/:propertyId',
   findRoomDetail: '/find-room/:roomId',

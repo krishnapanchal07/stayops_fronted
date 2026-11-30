@@ -4,12 +4,18 @@ export type InquiryFormErrors = Partial<Record<keyof InquiryFormValues, string>>
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export function normalizeInquiryMobile(value: string) {
+  return value.replace(/[\s()-]/g, '').replace(/^\+91/, '');
+}
+
 export function emptyInquiryForm(): InquiryFormValues {
   return {
     firstName: '',
     lastName: '',
     email: '',
     phone: '',
+    gender: '',
+    applicantType: 'STUDENT',
     preferredMoveIn: '',
     message: '',
   };
@@ -20,7 +26,7 @@ export function validateInquiryForm(values: InquiryFormValues): InquiryFormError
   const firstName = values.firstName.trim();
   const lastName = values.lastName.trim();
   const email = values.email.trim();
-  const phone = values.phone.replace(/\D/g, '');
+  const phone = normalizeInquiryMobile(values.phone);
 
   if (!firstName) errors.firstName = 'First name is required.';
   if (!lastName) errors.lastName = 'Last name is required.';
@@ -33,9 +39,10 @@ export function validateInquiryForm(values: InquiryFormValues): InquiryFormError
 
   if (!phone) {
     errors.phone = 'Phone is required.';
-  } else if (phone.length !== 10) {
-    errors.phone = 'Enter a 10-digit mobile number.';
+  } else if (!/^[6-9]\d{9}$/.test(phone)) {
+    errors.phone = 'Enter a valid Indian mobile number.';
   }
+  if (!values.gender) errors.gender = 'Select a gender option.';
 
   if (values.preferredMoveIn) {
     const date = new Date(`${values.preferredMoveIn}T00:00:00`);

@@ -64,8 +64,8 @@ export function LandingNavbar() {
           <Link className="so-login" to={PATHS.login}>
             Login
           </Link>
-          <Link className="so-button so-button-small" to={PATHS.register}>
-            Sign Up <ArrowUpRight size={16} />
+          <Link className="so-button so-button-small" to={PATHS.inquiry}>
+            Create Inquiry <ArrowUpRight size={16} />
           </Link>
         </nav>
       </div>
