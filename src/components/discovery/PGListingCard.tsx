@@ -43,7 +43,9 @@ export const PGListingCard = memo(function PGListingCard({
               <Check size={12} /> {pg.availableBedCount ? 'Beds available' : 'No available rooms yet'}
             </span>
             <span className="text-[10px] text-text-secondary">
-              {pg.location ? 'Saved map location' : 'Map location unavailable'}
+              {pg.location?.precision === 'approximate-locality'
+                ? 'Approximate demo location'
+                : pg.location ? 'Saved map location' : 'Map location unavailable'}
             </span>
           </div>
           <h2 className="text-xl font-bold tracking-tight">

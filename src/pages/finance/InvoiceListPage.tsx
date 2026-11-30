@@ -179,7 +179,7 @@ export function InvoiceListPage() {
         <ErrorState description={error ?? 'Unable to load invoices.'} onRetry={reload} />
       ) : null}
 
-      {status !== 'error' ? (
+      {(status !== 'error' || data) ? (
         <div className="space-y-5">
           {summary ? (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

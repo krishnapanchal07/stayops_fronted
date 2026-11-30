@@ -28,6 +28,14 @@ export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   CO_LIVING: 'Co-living',
 };
 
+export const PROPERTY_GENDER_LABELS = {
+  male: 'Male only',
+  female: 'Female only',
+  unisex: 'Unisex',
+} as const;
+
+export type PropertyGenderPolicy = keyof typeof PROPERTY_GENDER_LABELS;
+
 export const PROPERTY_AMENITIES = [
   'Wi-Fi',
   'AC',
@@ -39,6 +47,14 @@ export const PROPERTY_AMENITIES = [
   'Power Backup',
   'Mess',
   'Hot Water',
+  'Workout Zone',
+  'Refrigerator',
+  'Washing Machine',
+  '24x7 Security',
+  'Water Purifier',
+  'TV',
+  'Cafeteria',
+  'Biometric Entry',
 ] as const;
 
 export type PropertyAmenity = (typeof PROPERTY_AMENITIES)[number];
@@ -79,6 +95,7 @@ export interface PropertyMetadata {
   country?: string;
   isPublic?: boolean;
   isDemo?: boolean;
+  genderPolicy?: PropertyGenderPolicy | null;
 }
 export interface Property extends PropertyMetadata {
   images?: PropertyImage[];

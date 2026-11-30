@@ -142,7 +142,7 @@ export function OutstandingDuesPage() {
         <ErrorState description={error ?? 'Unable to load outstanding dues.'} onRetry={reload} />
       ) : null}
 
-      {status !== 'error' ? (
+      {(status !== 'error' || data) ? (
         <div className="space-y-5">
           {dueToday ? (
             <div className="grid gap-4 sm:grid-cols-3">

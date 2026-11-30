@@ -1,5 +1,5 @@
 import type { AvailableBedListing, FindRoomFilters } from '@/types/inquiry';
-import type { Property, PropertyType } from '@/types/property';
+import type { Property, PropertyGenderPolicy, PropertyType } from '@/types/property';
 import type { RoomImage } from '@/types/room';
 
 export interface DiscoveryLocation {
@@ -16,7 +16,7 @@ export interface DiscoveryBounds {
   east: number;
 }
 
-export type DiscoveryGender = 'male' | 'female' | 'unisex';
+export type DiscoveryGender = PropertyGenderPolicy;
 
 export interface DiscoveryFilters extends FindRoomFilters {
   city: string;

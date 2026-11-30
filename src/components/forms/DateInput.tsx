@@ -1,5 +1,5 @@
 import { TextInput } from '@/components/forms/TextInput';
-import { Calendar } from 'lucide-react';
+import { cn } from '@/utils/cn';
 import type { InputHTMLAttributes } from 'react';
 
 interface DateInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
@@ -8,6 +8,23 @@ interface DateInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'ty
   helperText?: string;
 }
 
-export function DateInput(props: DateInputProps) {
-  return <TextInput {...props} type="date" rightIcon={<Calendar className="h-4 w-4" />} />;
+export function DateInput({ className, onClick, ...props }: DateInputProps) {
+  return (
+    <TextInput
+      {...props}
+      type="date"
+      className={cn(!props.disabled && !props.readOnly && 'cursor-pointer', className)}
+      onClick={(event) => {
+        onClick?.(event);
+        const input = event.currentTarget;
+        if (event.defaultPrevented || input.disabled || input.readOnly || !input.showPicker) return;
+        try {
+          input.showPicker();
+        } catch (error) {
+          // Embedded browsers may block programmatic opening. Keep the native indicator available.
+          if (!(error instanceof DOMException)) throw error;
+        }
+      }}
+    />
+  );
 }

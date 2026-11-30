@@ -1,3 +1,4 @@
+import { useSearchPage } from '@/hooks/useSearchPage';
 import { PropertyPhoto } from '@/components/properties/PropertyGallery';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { Card } from '@/components/common/Card';
@@ -50,15 +51,16 @@ export function PropertyListPage() {
   const canCreate = useHasPermission(Permission.PROPERTY_CREATE);
   const canEdit = useHasPermission(Permission.PROPERTY_EDIT);
   const [filters, storeFilters] = useState<PropertyFilters>(emptyFilters);
-  const [page, setPage] = useState(1);
+  const query = useDebouncedValue(filters.query, 300);
+  const [page, setPage] = useSearchPage(query);
   const setFilters = (next: SetStateAction<PropertyFilters>) => {setPage(1);storeFilters(next);};
   const [sort, setSort] = useState({id:'name',direction:'asc' as 'asc' | 'desc'});
-  const query = useDebouncedValue(filters.query, 300);
+
   const {status: statusFilter, type: typeFilter, city: cityFilter} = filters;
   const [ownerFilter,setOwnerFilter] = useState('');
   const { data: owners } = useAsyncResource(propertyService.getOwners);
   const loader = useCallback(() => propertyService.getPage(new URLSearchParams({status:statusFilter,type:typeFilter,city:cityFilter,...(ownerFilter ? {ownerUserId:ownerFilter} : {}),query,offset:String((page-1)*6),limit:'6',sortBy:sort.id,sortDirection:sort.direction})), [statusFilter,typeFilter,cityFilter,ownerFilter,query,page,sort]);
-  const { data, status, error, reload: reloadList } = useAsyncResource(loader);
+  const { data, status, isRefreshing, error, reload: reloadList } = useAsyncResource(loader, { keepPreviousData: true, paused: query !== filters.query });
   const { data: summaryData, reload: reloadSummary } = useAsyncResource(propertyService.getPropertySummary);
   const reload = () => { reloadList(); reloadSummary(); };
   const [formOpen, setFormOpen] = useState(false);
@@ -213,12 +215,12 @@ export function PropertyListPage() {
         }
       />
 
-      {status === 'loading' ? <DashboardSkeleton /> : null}
+      {status === 'loading' && !data ? <DashboardSkeleton /> : null}
       {status === 'error' ? (
         <ErrorState description={error ?? 'Unable to load properties.'} onRetry={reload} />
       ) : null}
 
-      {status === 'success' ? (
+      {data ? (
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
@@ -260,7 +262,7 @@ export function PropertyListPage() {
               <Select name="ownerFilter" aria-label="Filter owner" value={ownerFilter} options={[{label:'All owners',value:''},...(owners ?? []).map(o=>({label:o.name,value:o.id}))]} onChange={event=>{setOwnerFilter(event.target.value);setPage(1);}} />
               <SearchInput
                 value={filters.query}
-                onChange={(event) => {setPage(1); setFilters((current) => ({ ...current, query: event.target.value }));}}
+                onChange={(event) => storeFilters((current) => ({ ...current, query: event.target.value }))}
                 placeholder="Search property name"
                 aria-label="Search property name"
               />
@@ -320,7 +322,8 @@ export function PropertyListPage() {
           <DataTable
             columns={columns}
             data={filtered}
-            serverPagination={{page,pageSize:6,total:data?.total ?? 0,onPageChange:setPage}}
+            isRefreshing={isRefreshing}
+            serverPagination={{page: data.offset / 6 + 1,pageSize:6,total:data?.total ?? 0,onPageChange:setPage}}
             serverSorting={{...sort,onSort:(id,direction) => {setSort({id,direction});setPage(1);}}}
             rowKey={(row) => row.id}
             searchable={false}

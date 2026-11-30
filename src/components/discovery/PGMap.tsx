@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { MapContainer, TileLayer, ZoomControl } from 'react-leaflet';
-import type { TileLayer as LeafletTileLayer } from 'leaflet';
+import type { TileErrorEvent, TileLayer as LeafletTileLayer } from 'leaflet';
 import { useNavigate } from 'react-router-dom';
 import { LocateFixed, RefreshCw, Info } from 'lucide-react';
 import type { DiscoveryBounds, PublicPG } from '@/types/discovery';
@@ -39,7 +39,15 @@ export default memo(function PGMap({
     [navigate],
   );
   const mapped = useMemo(() => properties.filter((pg) => pg.location), [properties]);
-  const tileEvents = useMemo(() => ({ tileerror: () => setTileError(true) }), []);
+  const tileEvents = useMemo(
+    () => ({
+      tileerror: ({ tile }: TileErrorEvent) => {
+        tile.style.visibility = 'hidden';
+        setTileError(true);
+      },
+    }),
+    [],
+  );
   const handleManualBounds = useCallback((bounds: DiscoveryBounds) => setPendingBounds(bounds), []);
   return (
     <div className="stayops-discovery-map relative isolate overflow-hidden rounded-2xl border border-border bg-primary-soft">
@@ -69,6 +77,7 @@ export default memo(function PGMap({
           <TileLayer
             ref={tiles}
             url={discoveryMapConfig.tileUrl}
+            referrerPolicy="strict-origin"
             attribution={discoveryMapConfig.attribution}
             maxZoom={18}
             noWrap

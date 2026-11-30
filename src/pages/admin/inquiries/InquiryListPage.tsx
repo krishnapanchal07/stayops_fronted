@@ -182,7 +182,7 @@ export function InquiryListPage() {
               onChange={(event) => table.setSearch(event.target.value)} />
           </div>
 
-          {status !== 'error' ? (
+          {(status !== 'error' || table.data) ? (
             <DataTable
               columns={columns}
               data={table.data?.items ?? []}

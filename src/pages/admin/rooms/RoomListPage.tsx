@@ -1,3 +1,4 @@
+import { useSearchPage } from '@/hooks/useSearchPage';
 import { Card } from '@/components/common/Card';
 import { Dropdown } from '@/components/common/Dropdown';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -55,10 +56,11 @@ export function RoomListPage() {
   const allowedPropertyIds = isWarden ? user?.propertyIds : undefined;
 
   const [filters, storeFilters] = useState<RoomFilters>(emptyRoomFilters);
-  const [page,setPage]=useState(1);
   const [sort,setSort]=useState({id:'roomNumber',direction:'asc' as 'asc'|'desc'});
-  const setFilters=(next:SetStateAction<RoomFilters>)=>{storeFilters(next);setPage(1);};
   const query=useDebouncedValue(filters.query);
+  const [page, setPage] = useSearchPage(query);
+  const setFilters=(next:SetStateAction<RoomFilters>)=>{storeFilters(next);setPage(1);};
+
   const params=new URLSearchParams({...filters,query,offset:String((page-1)*10),limit:'10',sortBy:sort.id,sortDirection:sort.direction}).toString();
   const roomsLoader=useCallback(async()=>{
     const [result,summary]=await Promise.all([roomService.getPage(new URLSearchParams(params)),roomService.getRoomSummary()]);
@@ -69,7 +71,7 @@ export function RoomListPage() {
     if (!isWarden) return properties;
     return properties.filter((property) => (allowedPropertyIds ?? []).includes(property.id));
   }, [allowedPropertyIds, isWarden]);
-  const { data, status, error, reload } = useAsyncResource(roomsLoader);
+  const { data, status, isRefreshing, error, reload } = useAsyncResource(roomsLoader, { keepPreviousData: true, paused: query !== filters.query });
   const { data: properties } = useAsyncResource(propertiesLoader);
 
   const [formOpen, setFormOpen] = useState(false);
@@ -236,12 +238,12 @@ export function RoomListPage() {
         }
       />
 
-      {status === 'loading' ? <DashboardSkeleton /> : null}
+      {status === 'loading' && !data ? <DashboardSkeleton /> : null}
       {status === 'error' ? (
         <ErrorState description={error ?? 'Unable to load rooms.'} onRetry={reload} />
       ) : null}
 
-      {status === 'success' ? (
+      {data ? (
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
@@ -273,7 +275,7 @@ export function RoomListPage() {
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <SearchInput
                 value={filters.query}
-                onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))}
+                onChange={(event) => storeFilters((current) => ({ ...current, query: event.target.value }))}
                 placeholder="Search room, property, building, floor"
                 aria-label="Search rooms"
               />
@@ -399,7 +401,8 @@ export function RoomListPage() {
               rowKey={(row) => row.id}
               searchable={false}
               pageSize={10}
-              serverPagination={{page,pageSize:10,total:data?.total??0,onPageChange:setPage}}
+              isRefreshing={isRefreshing}
+              serverPagination={{page: data.offset / 10 + 1,pageSize:10,total:data?.total??0,onPageChange:setPage}}
               serverSorting={{...sort,onSort:(id,direction)=>{setSort({id,direction});setPage(1);}}}
               emptyTitle="No rooms found."
               emptyDescription="Try adjusting your filters or create a new room."

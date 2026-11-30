@@ -1,4 +1,5 @@
 import { Select } from '@/components/forms/Select';
+import { DateInput } from '@/components/forms/DateInput';
 import { Textarea } from '@/components/forms/Textarea';
 import { TextInput } from '@/components/forms/TextInput';
 import { Button } from '@/components/ui/Button';
@@ -157,7 +158,7 @@ export function RegisterPage() {
               {properties.error ? <button type="button" className="text-sm text-primary" onClick={properties.reload}>Could not load PGs. Retry</button> : null}
             </div>
             <div className="sm:col-span-2">
-              <TextInput className={controlClass} label="Expected move-in date" name="preferredMoveIn" type="date" min={businessDate()} value={form.preferredMoveIn ?? ''}
+              <DateInput className={controlClass} label="Expected move-in date" name="preferredMoveIn" min={businessDate()} value={form.preferredMoveIn ?? ''}
                 onChange={(e) => update({ preferredMoveIn: e.target.value || undefined })} disabled={saving} />
             </div>
           </>

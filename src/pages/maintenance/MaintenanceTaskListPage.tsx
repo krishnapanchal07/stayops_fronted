@@ -101,12 +101,12 @@ export function MaintenanceTaskListPage() {
         breadcrumbs={[{ label: 'Home', href: homeHref }, { label: title }]}
       />
 
-      {status === 'loading' ? <DashboardSkeleton /> : null}
+      {table.tableProps.isLoading ? <DashboardSkeleton /> : null}
       {status === 'error' ? (
         <ErrorState description={error ?? 'Unable to load maintenance tasks.'} onRetry={reload} />
       ) : null}
 
-      {status !== 'error' ? (
+      {(status !== 'error' || table.data) ? (
         <div className="space-y-5">
           <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
             <Select

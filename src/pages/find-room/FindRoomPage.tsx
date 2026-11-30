@@ -29,7 +29,7 @@ export function FindRoomPage() {
 
   const listingsLoader = useCallback(() => roomService.getAvailablePage(filters,page,PAGE_SIZE), [filters,page]);
   const propertiesLoader = useCallback(() => propertyService.getPublicProperties(), []);
-  const { data, status, error, reload } = useAsyncResource(listingsLoader);
+  const { data, status, isRefreshing, error, reload } = useAsyncResource(listingsLoader, { keepPreviousData: true });
   const { data: properties } = useAsyncResource(propertiesLoader);
 
   const listings = data?.items ?? [];
@@ -107,12 +107,12 @@ export function FindRoomPage() {
         </div>
       </div>
 
-      {status === 'loading' ? <DashboardSkeleton /> : null}
+      {status === 'loading' && !data ? <DashboardSkeleton /> : null}
       {status === 'error' ? (
         <ErrorState description={error ?? 'Unable to load available rooms.'} onRetry={reload} />
       ) : null}
 
-      {status === 'success' ? (
+      {data ? (
         listings.length === 0 ? (
           <EmptyState
             title="No rooms match these filters"
@@ -126,7 +126,7 @@ export function FindRoomPage() {
             }}
           />
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-4" aria-busy={isRefreshing}>
             <p className="text-sm font-medium text-text">Available beds ({data?.total ?? 0})</p>
             {pageItems.map((listing) => (
               <RoomListingCard
@@ -137,7 +137,7 @@ export function FindRoomPage() {
             ))}
             {(data?.total ?? 0) > PAGE_SIZE ? (
               <Pagination
-                page={page}
+                page={Math.floor(data.offset / PAGE_SIZE) + 1}
                 pageSize={PAGE_SIZE}
                 total={data?.total ?? 0}
                 onPageChange={setPage}

@@ -27,6 +27,7 @@ export function toPropertyFormValues(values: PropertyFormValues): PropertyFormVa
     ownerUserId: values.ownerUserId ?? null,
     latitude: values.latitude ?? null, longitude: values.longitude ?? null,
     isPublic: values.isPublic ?? false, isDemo: values.isDemo ?? false,
+    genderPolicy: values.genderPolicy ?? null,
     locality: values.locality ?? "", country: values.country ?? "India",
     name: values.name,
     type: values.type,

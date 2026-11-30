@@ -112,8 +112,9 @@ useMapEvents, plus vendor CSS and a small scoped Leaflet stylesheet.
 ## Tile provider configuration
 
 Defaults: `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, with visible
-OpenStreetMap contributor attribution. No API key, prefetch, scraping or private
-user information is used. Browser caching/referrer behavior is preserved.
+OpenStreetMap contributor attribution. Tile requests use the browser's normal
+cache and send the site's origin as the referrer. The page URL and search
+parameters are excluded.
 
 Set both environment variables when changing providers:
 
@@ -225,10 +226,9 @@ Filters still apply immediately and use the existing URL contract; locality adds
 an exact match against the final locality segment of the existing property address.
 Occupancy reuses the existing sharing filter and its available-bed calculations.
 
-Gender uses Male, Female and Unisex choices backed by a separate public-only demo
-policy adapter in `src/config/discoveryGenderPolicies.ts`. These are clearly
-labelled demo assignments, not confirmed policies. Shared property JSON and tenant
-search remain unchanged. Unknown policies are excluded for an active gender filter.
+Gender filters by the accommodation policy saved in the property admin form.
+Male only, Female only and Unisex match the corresponding saved policy.
+Properties with an unspecified policy are still shown when no gender filter is set.
 Distance sorting requests browser location only on selection, keeps that origin in component memory,
 and computes approximate straight-line distances locally from demo pins. It does
 not send location to an API, persist it in the URL, or represent travel distances.
@@ -243,10 +243,10 @@ apply existing amenity filters and move to the results. No booking flow is added
 Additional tests cover locality/occupancy combinations, distance ordering, and
 gender-policy matching and URL validation.
 
-Amenities and Services use local Lucide icon chips, mapped to the existing stored
-amenity names. Unsupported features are labelled Not listed and disabled. No
-claims about Wi-Fi speed, room size or 24-hour service are inferred from a basic
-amenity. Additional existing amenities remain available under Other features.
+Amenities and Services use selectable Lucide icon chips mapped to stored amenity
+names. A filter with no matching stays shows the usual empty result state.
+Selected amenities must all match the same available room, including amenities
+saved on its property. Additional listed amenities appear under Other features.
 Occupancy is not repeated in the modal; nonduplicate search fields are in Other
 search options. Two original generated lifestyle images are local optimized JPEGs
 (about 276 KiB combined), used as concepts rather than listing photos.

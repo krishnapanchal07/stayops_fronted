@@ -1,4 +1,5 @@
 import { Card, CardHeader } from '@/components/common/Card';
+import { DashboardEmptyMessage } from '@/components/dashboard/DashboardEmptyMessage';
 import { colorTokens } from '@/constants/tokens';
 import type { ChartPoint } from '@/types/dashboard';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -6,9 +7,19 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 interface TrendChartProps {
   title: string;
   data: ChartPoint[];
+  emptyMessage?: string;
 }
 
-export function TrendChart({ title, data }: TrendChartProps) {
+export function TrendChart({ title, data, emptyMessage = 'No data to show for this period.' }: TrendChartProps) {
+  if (!data.length) {
+    return (
+      <Card>
+        <CardHeader title={title} />
+        <DashboardEmptyMessage>{emptyMessage}</DashboardEmptyMessage>
+      </Card>
+    );
+  }
+
   return (
     <Card>
       <CardHeader title={title} />

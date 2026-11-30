@@ -1,28 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useAsyncResource } from './useAsyncResource';
+import { useDebouncedValue } from './useDebouncedValue';
 import { financePage, type FinanceQuery } from '@/services/finance/api';
 
 export function useFinanceTable<T>(kind: string, filters: FinanceQuery) {
   const [search, setSearch] = useState('');
-  const [query, setQuery] = useState('');
+  const query = useDebouncedValue(search, 300);
   const [sort, setSort] = useState({ id: 'createdAt', direction: 'desc' as 'asc' | 'desc' });
-  useEffect(() => {
-    const timer = window.setTimeout(() => setQuery(search), 300);
-    return () => window.clearTimeout(timer);
-  }, [search]);
   const key = JSON.stringify({ ...filters, query, sortBy: sort.id, sortDirection: sort.direction });
   const [paging, setPaging] = useState({ key: '', page: 1 });
   const page = paging.key === key ? paging.page : 1;
-  const requestKey = `${key}:${page}`;
   const loader = useCallback(
     async () => ({
-      key: requestKey,
+      kind,
       page: await financePage<T>(kind, { ...JSON.parse(key), offset: (page - 1) * 20, limit: 20 }),
     }),
-    [kind, key, page, requestKey],
+    [kind, key, page],
   );
-  const resource = useAsyncResource(loader);
-  const current = resource.data?.key === requestKey ? resource.data.page : null;
+  const resource = useAsyncResource(loader, { keepPreviousData: true, paused: search !== query });
+  const current = resource.data?.kind === kind ? resource.data.page : null;
   return {
     ...resource,
     data: current,
@@ -30,9 +26,10 @@ export function useFinanceTable<T>(kind: string, filters: FinanceQuery) {
     setSearch,
     tableProps: {
       isLoading: resource.status !== 'error' && !current,
+      isRefreshing: Boolean(current) && resource.isRefreshing,
       searchable: false,
       serverPagination: {
-        page,
+        page: current ? Math.floor(current.offset / current.limit) + 1 : page,
         pageSize: 20,
         total: current?.total ?? 0,
         onPageChange: (next: number) => setPaging({ key, page: next }),

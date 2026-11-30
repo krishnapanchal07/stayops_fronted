@@ -1,6 +1,7 @@
 import { FinanceFilters, type FinanceDashboardFilters } from '@/components/finance/FinanceFilters';
 import { Card, CardHeader } from '@/components/common/Card';
 import { ActivityList } from '@/components/dashboard/ActivityList';
+import { DashboardRows } from '@/components/dashboard/DashboardRows';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { OccupancyChart } from '@/components/dashboard/OccupancyChart';
 import { PropertyOccupancy } from '@/components/dashboard/PropertyOccupancy';
@@ -44,45 +45,49 @@ export function AdminDashboardPage() {
             ))}
           </div>
 
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid gap-5 xl:min-h-80 xl:grid-cols-2">
             <OccupancyChart
               percent={data.occupancy.percent}
               occupied={data.occupancy.occupied}
               vacant={data.occupancy.vacant}
               slices={data.occupancy.slices}
             />
-            <TrendChart title="Monthly Revenue" data={data.monthlyRevenue} />
+            <TrendChart title="Monthly Revenue" data={data.monthlyRevenue} emptyMessage="No revenue recorded for the selected filters." />
           </div>
 
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid gap-5 xl:min-h-44 xl:grid-cols-2">
             <Card>
               <CardHeader title="Pending Payments" />
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-left">
-                  <thead>
-                    <tr className="typo-muted">
-                      <th className="pb-3 font-medium">Tenant</th>
-                      <th className="pb-3 font-medium">Room</th>
-                      <th className="pb-3 font-medium">Amount</th>
-                      <th className="pb-3 font-medium">Due Date</th>
-                      <th className="pb-3 font-medium">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.pendingPayments.map((row) => (
-                      <tr key={row.id} className="border-t border-border text-sm">
-                        <td className="py-3 font-medium">{row.tenant}</td>
-                        <td className="py-3 text-muted">{row.room}</td>
-                        <td className="py-3">{formatINR(row.amount)}</td>
-                        <td className="py-3 text-muted">{row.dueDate}</td>
-                        <td className="py-3">
-                          <StatusPill value={row.status} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DashboardRows items={data.pendingPayments} emptyMessage="No pending payments for the selected filters.">
+                {(rows) => (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-left">
+                      <thead>
+                        <tr className="typo-muted">
+                          <th className="pb-3 font-medium">Tenant</th>
+                          <th className="pb-3 font-medium">Room</th>
+                          <th className="pb-3 font-medium">Amount</th>
+                          <th className="pb-3 font-medium">Due Date</th>
+                          <th className="pb-3 font-medium">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((row) => (
+                          <tr key={row.id} className="border-t border-border text-sm">
+                            <td className="py-3 font-medium">{row.tenant}</td>
+                            <td className="py-3 text-muted">{row.room}</td>
+                            <td className="py-3">{formatINR(row.amount)}</td>
+                            <td className="py-3 text-muted">{row.dueDate}</td>
+                            <td className="py-3">
+                              <StatusPill value={row.status} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </DashboardRows>
             </Card>
 
             <Card>
@@ -94,26 +99,30 @@ export function AdminDashboardPage() {
                   </Link>
                 }
               />
-              <ul className="space-y-4">
-                {data.recentComplaints.map((item) => (
-                  <li key={item.id} className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold text-text">{item.title}</p>
-                      <p className="typo-helper mt-0.5">
-                        {item.id} · {item.room}
-                      </p>
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <StatusPill value={item.priority} />
-                      <StatusPill value={item.status} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <DashboardRows items={data.recentComplaints} emptyMessage="No recent complaints.">
+                {(rows) => (
+                  <ul className="space-y-4">
+                    {rows.map((item) => (
+                      <li key={item.id} className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-semibold text-text">{item.title}</p>
+                          <p className="typo-helper mt-0.5">
+                            {item.id} · {item.room}
+                          </p>
+                        </div>
+                        <div className="flex flex-col items-end gap-1">
+                          <StatusPill value={item.priority} />
+                          <StatusPill value={item.status} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </DashboardRows>
             </Card>
           </div>
 
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid gap-5 xl:min-h-[27rem] xl:grid-cols-2">
             <ActivityList title="Recent Activity" items={data.recentActivity} />
             <PropertyOccupancy items={data.occupancyByProperty} />
           </div>

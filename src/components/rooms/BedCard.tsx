@@ -2,11 +2,13 @@ import { StatusPill } from '@/components/dashboard/StatusPill';
 import { Button } from '@/components/ui/Button';
 import { BED_STATUS_LABELS, BedStatus, type Bed } from '@/types/room';
 import { formatINR, formatShortDate } from '@/utils/format';
+import type { ReactNode } from 'react';
 
 interface BedCardProps {
   bed: Bed;
   canAllocate: boolean;
   roomAllocatable: boolean;
+  editAction?: ReactNode;
   onAssign: () => void;
   onRelease: () => void;
   onViewTenant: () => void;
@@ -22,6 +24,7 @@ export function BedCard({
   bed,
   canAllocate,
   roomAllocatable,
+  editAction,
   onAssign,
   onRelease,
   onViewTenant,
@@ -116,6 +119,7 @@ export function BedCard({
             ) : null}
           </>
         ) : null}
+        {editAction}
       </div>
     </article>
   );

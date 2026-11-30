@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 export type AsyncStatus = 'loading' | 'success' | 'error';
 
-export function useAsyncResource<T>(loader: () => Promise<T>) {
+export function useAsyncResource<T>(loader: () => Promise<T>, { keepPreviousData = false, paused = false } = {}) {
   const [data, setData] = useState<T | null>(null);
   const [status, setStatus] = useState<AsyncStatus>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -18,6 +18,7 @@ export function useAsyncResource<T>(loader: () => Promise<T>) {
   }, []);
 
   useEffect(() => {
+    if (paused) return;
     let cancelled = false;
 
     loader()
@@ -29,7 +30,7 @@ export function useAsyncResource<T>(loader: () => Promise<T>) {
       })
       .catch((cause: unknown) => {
         if (cancelled) return;
-        setData(null);
+        if (!keepPreviousData) setData(null);
         setStatus('error');
         setError(cause instanceof Error ? cause.message : 'Unable to load this section.');
         setLoadedBy({ loader, requestId });
@@ -38,13 +39,14 @@ export function useAsyncResource<T>(loader: () => Promise<T>) {
     return () => {
       cancelled = true;
     };
-  }, [loader, requestId]);
+  }, [keepPreviousData, loader, paused, requestId]);
 
-  // A changed filter/record must never expose the previous response as current data.
-  const current = loadedBy?.loader === loader && loadedBy.requestId === requestId;
+  const current = !paused && loadedBy?.loader === loader && loadedBy.requestId === requestId;
+  const pending = !current || status === 'loading';
   return {
-    data: current ? data : null,
+    data: current || keepPreviousData ? data : null,
     status: current ? status : ('loading' as AsyncStatus),
+    isRefreshing: keepPreviousData && pending && data !== null,
     error: current ? error : null,
     reload,
   };

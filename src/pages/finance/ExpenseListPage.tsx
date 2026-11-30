@@ -155,7 +155,7 @@ export function ExpenseListPage() {
         <ErrorState description={error ?? 'Unable to load expenses.'} onRetry={reload} />
       ) : null}
 
-      {status !== 'error' ? (
+      {(status !== 'error' || data) ? (
         <div className="space-y-5">
           {summary ? (
             <div className="grid gap-4 sm:grid-cols-3">

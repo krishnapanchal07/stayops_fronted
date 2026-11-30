@@ -8,6 +8,7 @@ import { TextInput } from '@/components/forms/TextInput';
 import { Button } from '@/components/ui/Button';
 import {
   PROPERTY_AMENITIES,
+  PROPERTY_GENDER_LABELS,
   PROPERTY_STATUS_LABELS,
   PROPERTY_TYPE_LABELS,
   PropertyStatus,
@@ -172,6 +173,18 @@ export function PropertyForm({
         <TextInput label="Longitude (optional)" name="longitude" error={errors.longitude} type="number" step="any" value={values.longitude ?? ''} onChange={event => update('longitude',event.target.value === '' ? null : Number(event.target.value))} />
       </div>
       <p className="typo-helper">Use verified coordinates only. Leave blank if the location is unknown.</p>
+      <Select
+        label="Accommodation gender policy"
+        name="genderPolicy"
+        value={values.genderPolicy ?? ''}
+        options={[
+          { value: '', label: 'Not specified' },
+          ...Object.entries(PROPERTY_GENDER_LABELS).map(([value, label]) => ({ value, label })),
+        ]}
+        onChange={(event) =>
+          update('genderPolicy', (event.target.value || null) as PropertyFormValues['genderPolicy'])
+        }
+      />
       <Checkbox label="Publish in public discovery" name="isPublic" checked={values.isPublic ?? false} onChange={event => update('isPublic',event.target.checked)} />
       <Checkbox label="Development DEMO property (not a real listing)" name="isDemo" checked={values.isDemo ?? false} disabled={Boolean(initialValues?.isDemo)} onChange={event => update('isDemo',event.target.checked)} />
       <Select

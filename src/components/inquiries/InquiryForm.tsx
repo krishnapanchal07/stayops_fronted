@@ -1,4 +1,5 @@
 import { TextInput } from '@/components/forms/TextInput';
+import { DateInput } from '@/components/forms/DateInput';
 import { Select } from '@/components/forms/Select';
 import { Textarea } from '@/components/forms/Textarea';
 import { Button } from '@/components/ui/Button';
@@ -106,10 +107,9 @@ export function InquiryForm({
           options={[{ value: 'STUDENT', label: 'Student' }, { value: 'WORKING_PROFESSIONAL', label: 'Working Professional' }]}
           onChange={(event) => update('applicantType', event.target.value as InquiryFormValues['applicantType'])} />
       </div>
-      <TextInput
+      <DateInput
         label="Preferred move-in"
         name="preferredMoveIn"
-        type="date"
         value={values.preferredMoveIn}
         onChange={(event) => update('preferredMoveIn', event.target.value)}
         error={errors.preferredMoveIn}

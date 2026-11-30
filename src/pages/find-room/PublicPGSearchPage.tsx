@@ -30,9 +30,9 @@ export default function PublicPGSearchPage() {
     .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
     .join('&');
   const filters = useMemo(() => parseDiscoveryFilters(new URLSearchParams(filterKey)), [filterKey]);
-  const query = useDebouncedValue(filters.query, 300);
-  const requestParams=new URLSearchParams(params);requestParams.set('query',query);requestParams.set('limit',String(PAGE_SIZE));requestParams.set('offset',String((Math.max(1,Number(params.get('page'))||1)-1)*PAGE_SIZE));
-  const {data,status,error,reload}=usePGDiscovery(requestParams.toString());
+  const requestParams=new URLSearchParams(params);requestParams.set('query',filters.query);requestParams.set('limit',String(PAGE_SIZE));requestParams.set('offset',String((Math.max(1,Number(params.get('page'))||1)-1)*PAGE_SIZE));
+  const request = useDebouncedValue(requestParams.toString(), 300);
+  const {data,status,isRefreshing: updating,error,reload}=usePGDiscovery(request, request !== requestParams.toString());
   const properties=data?.items??EMPTY_PROPERTIES;
   const total=data?.total??0;
   const areaValue = params.get('bounds');
@@ -60,7 +60,7 @@ export default function PublicPGSearchPage() {
   const [mapRequested, setMapRequested] = useState(false);
   const filtered=useMemo(()=>sortPublicPGs(properties,sort,origin),[properties,sort,origin]);
   const maxPage=Math.max(1,Math.ceil(total/PAGE_SIZE));
-  const page=Math.max(1,Math.min(maxPage,Number(params.get('page'))||1));
+  const page=Math.max(1,Math.min(maxPage,(data?.offset ?? 0) / PAGE_SIZE + 1));
   const pageItems=filtered;
   const validHighlight =
     highlightedId && filtered.some((pg) => pg.id === highlightedId) ? highlightedId : null;
@@ -232,15 +232,15 @@ export default function PublicPGSearchPage() {
           </button>
         </div>
       )}
-      {status === 'loading' && <LoadingSpinner label="Finding available properties" />}
+      {status === 'loading' && !data && <LoadingSpinner label="Finding available properties" />}
       {status === 'error' && <ErrorState description={error ?? undefined} onRetry={reload} />}
-      {status === 'success' && (
+      {data && (
         <>
           <div
             id="discovery-results"
             className="mb-5 flex scroll-mt-24 flex-wrap items-center justify-between gap-4"
           >
-            <div aria-live="polite" aria-atomic="true">
+            <div aria-live="polite" aria-atomic="true" aria-busy={updating}>
               <h2 className="text-sm font-semibold">
                 {total} {total === 1 ? 'property' : 'properties'}
                 {filters.city ? ` in ${filters.city}` : ''}
@@ -249,7 +249,7 @@ export default function PublicPGSearchPage() {
                 </span>
               </h2>
               <p className="mt-1 text-[11px] text-text-secondary">
-                {query !== filters.query
+                {updating
                   ? 'Updating search…'
                   : 'Rents and counts reflect your current filters.'}
                 {missingLocations > 0
@@ -295,7 +295,7 @@ export default function PublicPGSearchPage() {
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <section
               aria-label="Property results"
-              aria-busy={query !== filters.query}
+              aria-busy={updating}
               className={`${mobileMap ? 'hidden lg:block' : ''} min-w-0`}
             >
               {!filtered.length ? (

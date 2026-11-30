@@ -301,10 +301,10 @@ export function RoomDetailsPage() {
               ) : null}
               <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {room.beds.map((bed) => (
-                  <li key={bed.id}>
-                    {canEdit && <BedEditor key={`${bed.id}:${bed.rent}:${bed.status}`} bed={bed} onSaved={reload}/>}
+                  <li key={bed.id} className="min-w-0">
                     <BedCard
                       bed={bed}
+                      editAction={canEdit ? <BedEditor key={`${bed.id}:${bed.rent}:${bed.status}`} bed={bed} onSaved={reload} /> : null}
                       canAllocate={canAllocate}
                       roomAllocatable={canAllocateRoom(room)}
                       onAssign={() => setAssignBed(bed)}

@@ -1,4 +1,5 @@
 import { LoadingSpinner } from '@/components/feedback/LoadingSpinner';
+import { TopbarBreadcrumbContext } from '@/components/common/BreadcrumbContext';
 import { Sidebar } from '@/components/navigation/Sidebar';
 import { Topbar } from '@/components/navigation/Topbar';
 import { useAppDispatch } from '@/hooks/useAppDispatch';
@@ -9,6 +10,7 @@ import { PATHS } from '@/routes/paths';
 import { logoutUser } from '@/store/slices/authSlice';
 import { setMobileNavOpen } from '@/store/slices/uiSlice';
 import { cn } from '@/utils/cn';
+import { dashboardBreadcrumbs } from '@/utils/dashboardBreadcrumbs';
 import { useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
@@ -42,11 +44,12 @@ export function DashboardLayout() {
   if (!user || !role) {
     return <LoadingSpinner label="Loading workspace" />;
   }
+  const breadcrumbs = dashboardBreadcrumbs(location.pathname, role, permissions);
 
   return (
     <div className="flex min-h-screen bg-background">
       <div className="hidden w-24 shrink-0 lg:block">
-        <div className="fixed top-2 bottom-2 left-2 z-30">
+        <div className="fixed top-2 bottom-2 left-2 z-40">
           <Sidebar role={role} permissions={permissions} />
         </div>
       </div>
@@ -82,9 +85,11 @@ export function DashboardLayout() {
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar user={user} onLogout={handleLogout} />
+        <Topbar user={user} breadcrumbs={breadcrumbs} onLogout={handleLogout} />
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <Outlet />
+          <TopbarBreadcrumbContext.Provider value={true}>
+            <Outlet />
+          </TopbarBreadcrumbContext.Provider>
         </main>
       </div>
     </div>

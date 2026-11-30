@@ -262,12 +262,12 @@ export function ComplaintListPage() {
         }
       />
 
-      {status === 'loading' ? <DashboardSkeleton /> : null}
+      {table.tableProps.isLoading ? <DashboardSkeleton /> : null}
       {status === 'error' ? (
         <ErrorState description={error ?? 'Unable to load complaints.'} onRetry={reload} />
       ) : null}
 
-      {status !== 'error' ? (
+      {(status !== 'error' || table.data) ? (
         <div className="space-y-5">
           {summaryResource.status === 'error' ? <ErrorState description="Unable to load complaint statistics." onRetry={summaryResource.reload} /> : null}
           {summary ? <div className={`grid gap-4 sm:grid-cols-2 ${isTenant ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>

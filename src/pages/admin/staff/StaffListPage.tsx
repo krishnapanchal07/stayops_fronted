@@ -1,3 +1,4 @@
+import { useSearchPage } from '@/hooks/useSearchPage';
 import { invitationMessage } from '@/types/accountInvitation';
 import { Card } from '@/components/common/Card';
 import { Dropdown } from '@/components/common/Dropdown';
@@ -45,9 +46,10 @@ export function StaffListPage() {
   const canCreate = useHasPermission(Permission.STAFF_CREATE) && user?.roleId === 'SUPER_ADMIN';
   const canEdit = useHasPermission(Permission.STAFF_EDIT);
   const [filters, setFilterValues] = useState<StaffFilters>(emptyStaffFilters);
-  const [page, setPage] = useState(1);
   const [sorting, setSorting] = useState<{ id: string; direction: 'asc' | 'desc' }>({ id: 'createdAt', direction: 'desc' });
+
   const query = useDebouncedValue(filters.query);
+  const [page, setPage] = useSearchPage(query);
   const setFilters = (next: SetStateAction<StaffFilters>) => { setFilterValues(next); setPage(1); };
   const staffLoader = useCallback(() => staffService.getStaffPage({ role: filters.role, department: filters.department, propertyId: filters.propertyId, status: filters.status, query }, {
     offset: (page - 1) * 10, limit: 10,
@@ -56,7 +58,7 @@ export function StaffListPage() {
   }), [filters.role, filters.department, filters.propertyId, filters.status, query, page, sorting]);
   const propertiesLoader = useCallback(() => staffService.getAssignableProperties(), []);
   const summaryLoader = useCallback(() => staffService.getStaffSummary(), []);
-  const { data, status, error, reload: reloadStaff } = useAsyncResource(staffLoader);
+  const { data, status, isRefreshing, error, reload: reloadStaff } = useAsyncResource(staffLoader, { keepPreviousData: true, paused: query !== filters.query });
   const { data: properties, status: propertiesStatus, error: propertiesError, reload: reloadProperties } = useAsyncResource(propertiesLoader);
   const { data: summaryData, status: summaryStatus, error: summaryError, reload: reloadSummary } = useAsyncResource(summaryLoader);
   const reload = () => { reloadStaff(); reloadSummary(); };
@@ -211,10 +213,10 @@ export function StaffListPage() {
 
       {propertiesStatus === 'error' ? <ErrorState description={propertiesError ?? 'Unable to load assignable properties.'} onRetry={reloadProperties} /> : null}
       {summaryStatus === 'error' ? <ErrorState description={summaryError ?? 'Unable to load staff summary.'} onRetry={reloadSummary} /> : null}
-      {status === 'loading' ? <DashboardSkeleton /> : null}
+      {status === 'loading' && !data ? <DashboardSkeleton /> : null}
       {status === 'error' ? <ErrorState description={error ?? 'Unable to load staff.'} onRetry={reload} /> : null}
 
-      {status === 'success' ? (
+      {data ? (
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard metric={{ id: 'total', label: 'Total Staff', value: summaryData ? String(summary.total) : '—', tone: 'primary' }} />
@@ -227,7 +229,7 @@ export function StaffListPage() {
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
               <SearchInput
                 value={filters.query}
-                onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))}
+                onChange={(event) => setFilterValues((current) => ({ ...current, query: event.target.value }))}
                 placeholder="Search name, employee ID, email, phone"
                 aria-label="Search staff"
               />
@@ -293,7 +295,8 @@ export function StaffListPage() {
             <DataTable
               columns={columns}
               data={staff}
-              serverPagination={{ page, pageSize: 10, total: data?.total ?? 0, onPageChange: setPage }}
+              isRefreshing={isRefreshing}
+              serverPagination={{page: data.offset / 10 + 1, pageSize: 10, total: data?.total ?? 0, onPageChange: setPage }}
               serverSorting={{ ...sorting, onSort: (id, direction) => { setSorting({ id, direction }); setPage(1); } }}
               rowKey={(row) => row.id}
               searchable={false}

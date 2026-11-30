@@ -1,7 +1,9 @@
 import { Avatar } from '@/components/common/Avatar';
+import { Breadcrumb } from '@/components/common/Breadcrumb';
 import { Dropdown } from '@/components/common/Dropdown';
 import { RoleCode } from '@/constants/roles';
 import type { User } from '@/types/user';
+import type { BreadcrumbItem } from '@/types/ui';
 import { useAppDispatch } from '@/hooks/useAppDispatch';
 import { useAppSelector } from '@/hooks/useAppSelector';
 import { PATHS } from '@/routes/paths';
@@ -12,10 +14,11 @@ import { useNavigate } from 'react-router-dom';
 
 interface TopbarProps {
   user: User;
+  breadcrumbs: BreadcrumbItem[];
   onLogout: () => void;
 }
 
-export function Topbar({ user, onLogout }: TopbarProps) {
+export function Topbar({ user, breadcrumbs, onLogout }: TopbarProps) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const isMobileNavOpen = useAppSelector((state) => state.ui.isMobileNavOpen);
@@ -28,18 +31,20 @@ export function Topbar({ user, onLogout }: TopbarProps) {
       : profilePath;
 
   return (
-    <header className="flex h-[72px] items-center gap-4 border-b border-border bg-surface px-4 sm:px-6">
+    <header className="flex h-[72px] items-center gap-2 border-b border-border bg-surface px-4 sm:gap-4 sm:px-6">
       <button
         type="button"
-        className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-text-secondary hover:bg-background lg:hidden"
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-text-secondary hover:bg-background lg:hidden"
         aria-label={isMobileNavOpen ? 'Close navigation' : 'Open navigation'}
+        aria-controls="mobile-sidebar"
+        aria-expanded={isMobileNavOpen}
         onClick={() => dispatch(setMobileNavOpen(!isMobileNavOpen))}
       >
         <Menu className="h-5 w-5" />
       </button>
       <button
         type="button"
-        className="hidden h-10 w-10 items-center justify-center rounded-xl text-text-secondary hover:bg-background lg:inline-flex"
+        className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl text-text-secondary hover:bg-background lg:inline-flex"
         aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-controls="desktop-sidebar"
         aria-expanded={!isSidebarCollapsed}
@@ -48,7 +53,9 @@ export function Topbar({ user, onLogout }: TopbarProps) {
         <Menu className="h-5 w-5" />
       </button>
 
-      <div className="ml-auto flex items-center gap-2 sm:gap-3">
+      <Breadcrumb items={breadcrumbs} topbar />
+
+      <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
         <Dropdown
           items={[
             {

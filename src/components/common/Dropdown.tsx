@@ -1,5 +1,6 @@
 import { cn } from '@/utils/cn';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { IconButton } from '@/components/ui/IconButton';
 
 export interface DropdownItem {
@@ -20,28 +21,66 @@ interface DropdownProps {
 export function Dropdown({ trigger, iconTriggerLabel, items, align = 'right' }: DropdownProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
-  useEffect(() => {
-    const onPointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
+  useLayoutEffect(() => {
+    const anchor = containerRef.current;
+    const menu = menuRef.current;
+    if (!open || !anchor || !menu) return;
+
+    const placeMenu = () => {
+      const margin = 8;
+      const gap = 6;
+      const triggerBounds = anchor.getBoundingClientRect();
+      const tableBounds = anchor.closest('[data-table-scroll]')?.getBoundingClientRect();
+      const width = document.documentElement.clientWidth;
+      const height = window.innerHeight;
+      const naturalHeight = menu.scrollHeight + menu.offsetHeight - menu.clientHeight;
+      const above = Math.max(0, triggerBounds.top - gap - margin);
+      const below = Math.max(0, height - triggerBounds.bottom - gap - margin);
+      const tableBelow = tableBounds ? tableBounds.bottom - triggerBounds.bottom - gap : Infinity;
+      const opensUp = naturalHeight > Math.min(below, tableBelow) && (above >= naturalHeight || above > below);
+      menu.style.maxHeight = `${opensUp ? above : below}px`;
+      const left = align === 'right' ? triggerBounds.right - menu.offsetWidth : triggerBounds.left;
+      menu.style.left = `${Math.max(margin, Math.min(left, width - menu.offsetWidth - margin))}px`;
+      menu.style.top = `${opensUp ? triggerBounds.top - gap - menu.offsetHeight : triggerBounds.bottom + gap}px`;
+      menu.style.visibility = 'visible';
+    };
+    placeMenu();
+    menu.querySelector('button')?.focus({ preventScroll: true });
+
+    const closeIfOutside = (event: Event) => {
+      if (event.target instanceof Node && !anchor.contains(event.target) && !menu.contains(event.target)) {
         setOpen(false);
       }
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.stopPropagation();
         setOpen(false);
+        anchor.querySelector<HTMLElement>('[aria-haspopup="menu"]')?.focus({ preventScroll: true });
       }
     };
-
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
+    const closeOnScroll = (event: Event) => {
+      if (event.target instanceof Node && menu.contains(event.target)) return;
+      setOpen(false);
     };
-  }, []);
+
+    document.addEventListener('pointerdown', closeIfOutside);
+    document.addEventListener('focusin', closeIfOutside);
+    document.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('resize', placeMenu);
+    window.addEventListener('scroll', closeOnScroll, true);
+    return () => {
+      document.removeEventListener('pointerdown', closeIfOutside);
+      document.removeEventListener('focusin', closeIfOutside);
+      document.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('resize', placeMenu);
+      window.removeEventListener('scroll', closeOnScroll, true);
+    };
+  }, [align, open, items.length]);
 
   return (
     <div ref={containerRef} className="relative">
@@ -75,14 +114,12 @@ export function Dropdown({ trigger, iconTriggerLabel, items, align = 'right' }: 
           {trigger}
         </div>
       )}
-      {open ? (
+      {open ? createPortal(
         <div
+          ref={menuRef}
           id={menuId}
           role="menu"
-          className={cn(
-            'absolute z-30 mt-2 min-w-48 rounded-xl border border-border bg-surface p-1 shadow-[var(--shadow-overlay)]',
-            align === 'right' ? 'right-0' : 'left-0',
-          )}
+          className="invisible fixed top-0 left-0 z-[60] w-max min-w-[min(12rem,calc(100vw-16px))] max-w-[calc(100vw-16px)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-1 shadow-[var(--shadow-overlay)]"
         >
           {items.map((item) => (
             <button
@@ -102,7 +139,8 @@ export function Dropdown({ trigger, iconTriggerLabel, items, align = 'right' }: 
               {item.label}
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   );

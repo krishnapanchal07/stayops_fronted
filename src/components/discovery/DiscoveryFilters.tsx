@@ -1,15 +1,31 @@
 import type { DiscoveryFilters as Filters, PublicPG } from '@/types/discovery';
 import { RENT_RANGE_LABELS, RentRange } from '@/types/inquiry';
-import { PROPERTY_TYPE_LABELS, PropertyType } from '@/types/property';
+import { PROPERTY_GENDER_LABELS, PROPERTY_TYPE_LABELS, PropertyType } from '@/types/property';
 import { ROOM_TYPE_LABELS, RoomType, SHARING_TYPE_LABELS, SharingType } from '@/types/room';
 import { Select } from '@/components/forms/Select';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, Search, SlidersHorizontal } from 'lucide-react';
 import { DiscoveryAmenityChips } from './DiscoveryAmenityChips';
 import { Modal } from '@/components/ui/Modal';
 import type { DiscoverySort } from '@/types/discovery';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type SelectHTMLAttributes } from 'react';
 
 export type UpdateDiscoveryFilter = <K extends keyof Filters>(key: K, value: Filters[K]) => void;
+
+function FilterPill(props: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative min-w-0 flex-1">
+      <select
+        {...props}
+        className="min-h-11 w-full cursor-pointer appearance-none rounded-full border border-border bg-surface pr-10 pl-3 text-xs sm:pl-4 sm:text-sm forced-colors:appearance-auto"
+      />
+      <ChevronDown
+        aria-hidden="true"
+        size={16}
+        className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-text-secondary forced-colors:hidden"
+      />
+    </div>
+  );
+}
 interface Props {
   options?: {cities:string[];localities:string[]};
   filters: Filters;
@@ -82,11 +98,10 @@ export function DiscoveryFilters({
       className="mb-6 rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5"
     >
       <div className="grid grid-cols-2 gap-3 xl:flex xl:items-center">
-        <select
+        <FilterPill
           aria-label="Locality"
           value={filters.locality}
           onChange={(e) => onChange('locality', e.target.value)}
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-border bg-surface px-3 text-xs sm:px-4 sm:text-sm"
         >
           <option value="">Locality</option>
           {localities.map((value) => (
@@ -94,12 +109,11 @@ export function DiscoveryFilters({
               {value}
             </option>
           ))}
-        </select>
-        <select
+        </FilterPill>
+        <FilterPill
           aria-label="Budget"
           value={filters.rentRange}
           onChange={(e) => onChange('rentRange', e.target.value as Filters['rentRange'])}
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-border bg-surface px-3 text-xs sm:px-4 sm:text-sm"
         >
           <option value="">Budget</option>
           {Object.values(RentRange).map((value) => (
@@ -107,23 +121,21 @@ export function DiscoveryFilters({
               {RENT_RANGE_LABELS[value]}
             </option>
           ))}
-        </select>
-        <select
+        </FilterPill>
+        <FilterPill
           aria-label="Gender"
           value={filters.gender}
           onChange={(e) => onChange('gender', e.target.value as Filters['gender'])}
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-border bg-background px-3 text-xs text-text-secondary sm:px-4 sm:text-sm"
         >
           <option value="">Gender</option>
-          <option value="male">Male</option>
-          <option value="female">Female</option>
-          <option value="unisex">Unisex</option>
-        </select>
-        <select
+          {Object.entries(PROPERTY_GENDER_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </FilterPill>
+        <FilterPill
           aria-label="Occupancy"
           value={filters.sharingType}
           onChange={(e) => onChange('sharingType', e.target.value as SharingType | '')}
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-border bg-surface px-3 text-xs sm:px-4 sm:text-sm"
         >
           <option value="">Occupancy</option>
           {Object.entries(SHARING_TYPE_LABELS).map(([value, label]) => (
@@ -131,7 +143,7 @@ export function DiscoveryFilters({
               {label}
             </option>
           ))}
-        </select>
+        </FilterPill>
         <span aria-hidden="true" className="hidden h-7 border-l border-border xl:block" />
         <button
           ref={trigger}
@@ -142,17 +154,16 @@ export function DiscoveryFilters({
         >
           <SlidersHorizontal size={16} /> More Filters
         </button>
-        <select
+        <FilterPill
           aria-label="Sort properties"
           value={sort}
           onChange={(e) => onSort?.(e.target.value as DiscoverySort)}
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-border bg-surface px-3 text-xs sm:px-4 sm:text-sm"
         >
           <option value="name">Sort: Name</option>
           <option value="rent-asc">Price: Low to high</option>
           <option value="rent-desc">Price: High to low</option>
           <option value="distance">Distance (approx.)</option>
-        </select>
+        </FilterPill>
       </div>
       <Modal
         open={open}
@@ -238,10 +249,6 @@ export function DiscoveryFilters({
               />
             </div>
           </details>
-          <p className="mt-5 text-xs text-text-secondary">
-            Gender policies are demo assignments for the mock properties, not confirmed property
-            rules. Confirm eligibility with the property team.
-          </p>
         </div>
       </Modal>
     </section>

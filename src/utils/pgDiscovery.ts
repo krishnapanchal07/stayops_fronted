@@ -3,7 +3,6 @@ import type {
   DiscoverySort,
   PublicPG,
   DiscoveryRoom,
-  DiscoveryGender,
 } from '@/types/discovery';
 import type { AvailableBedListing } from '@/types/inquiry';
 import { RentRange } from '@/types/inquiry';
@@ -22,8 +21,8 @@ const startingRent = (beds: AvailableBedListing[]) =>
   beds.reduce((minimum, bed) => Math.min(minimum, bed.monthlyRent), Infinity);
 type PublicPropertyData = Pick<
   Property,
-  'id' | 'name' | 'address' | 'city' | 'state' | 'postalCode' | 'type' | 'description' | 'amenities' | 'latitude' | 'longitude' | 'coverImage' | 'isDemo'
-> & { genderPolicy?: DiscoveryGender; location?: PublicPG['location']; image?: PublicPG['image'] };
+  'id' | 'name' | 'address' | 'city' | 'state' | 'postalCode' | 'type' | 'description' | 'amenities' | 'latitude' | 'longitude' | 'coverImage' | 'isDemo' | 'genderPolicy'
+> & { location?: PublicPG['location']; image?: PublicPG['image'] };
 
 export function emptyDiscoveryFilters(): DiscoveryFilters {
   return {
@@ -88,7 +87,7 @@ function projectProperty(property: PublicPropertyData, listings: AvailableBedLis
     .find((candidate) => candidate.url);
   return {
     id: property.id,
-    genderPolicy: property.genderPolicy,
+    genderPolicy: property.genderPolicy ?? undefined,
     name: property.isDemo && !property.name.startsWith('DEMO') ? 'DEMO · ' + property.name : property.name,
     address: property.address,
     city: property.city,
@@ -96,7 +95,18 @@ function projectProperty(property: PublicPropertyData, listings: AvailableBedLis
     postalCode: property.postalCode,
     type: property.type,
     description: property.description,
-    location: property.location ?? (property.latitude != null && property.longitude != null && isValidCoordinate(property.latitude,property.longitude) ? {latitude:property.latitude,longitude:property.longitude,precision:'property',source:'database'} : null),
+    location:
+      property.location ??
+      (property.latitude != null &&
+      property.longitude != null &&
+      isValidCoordinate(property.latitude, property.longitude)
+        ? {
+            latitude: property.latitude,
+            longitude: property.longitude,
+            precision: property.isDemo ? 'approximate-locality' : 'property',
+            source: 'database',
+          }
+        : null),
     propertyAmenities: property.amenities,
     amenities: unique([...property.amenities, ...listings.flatMap((listing) => listing.amenities)]),
     image: property.coverImage ? {id:property.coverImage.id,label:property.name,alt:property.name,url:imageUrl(property.coverImage.thumbnail),srcSet:`${imageUrl(property.coverImage.thumbnail)} ${property.coverImage.variants.thumbnail.width}w, ${imageUrl(property.coverImage.medium)} ${property.coverImage.variants.medium.width}w`,width:property.coverImage.width,height:property.coverImage.height,sortOrder:0,isPrimary:true,tone:'primary'} : property.image ?? image,

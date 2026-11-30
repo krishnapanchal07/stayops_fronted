@@ -75,6 +75,8 @@ export const ROOM_AMENITIES = [
   'Chair',
   'Fan',
   'Balcony',
+  'Storage Shelf',
+  'Desert Cooler',
 ] as const;
 
 /** Temporary bed-assignment references until Phase 2 Part 3 tenant management. */

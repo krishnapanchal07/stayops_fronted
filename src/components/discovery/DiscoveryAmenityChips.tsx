@@ -99,17 +99,15 @@ export function DiscoveryAmenityChips({
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {group.options.map(({ label, value, icon: Icon }) => {
               const checked = selected.includes(value);
-              const listed = available.includes(value) || checked;
               return (
                 <label
                   key={value}
-                  className={`relative flex min-h-24 flex-col items-start justify-center gap-2 rounded-xl border p-3 text-xs transition-colors ${checked ? 'border-primary bg-primary-soft text-primary-dark' : listed ? 'cursor-pointer border-border hover:border-primary/50 hover:bg-primary-soft/40' : 'border-border/70 bg-background text-text-secondary'}`}
+                  className={`relative flex min-h-24 cursor-pointer flex-col items-start justify-center gap-2 rounded-xl border p-3 text-xs transition-colors ${checked ? 'border-primary bg-primary-soft text-primary-dark' : 'border-border hover:border-primary/50 hover:bg-primary-soft/40'}`}
                 >
                   <input
                     type="checkbox"
                     className="peer sr-only"
                     checked={checked}
-                    disabled={!listed}
                     onChange={() =>
                       onChange(
                         checked ? selected.filter((item) => item !== value) : [...selected, value],
@@ -121,10 +119,9 @@ export function DiscoveryAmenityChips({
                     aria-hidden="true"
                     size={23}
                     strokeWidth={1.5}
-                    className={listed ? 'text-primary' : 'text-text-secondary/50'}
+                    className="text-primary"
                   />
                   <span>{label}</span>
-                  {!listed && <span className="text-[10px] text-text-secondary">Not listed</span>}
                   {checked && (
                     <Check size={14} className="absolute top-3 right-3" aria-hidden="true" />
                   )}

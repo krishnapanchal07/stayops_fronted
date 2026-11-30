@@ -1,4 +1,5 @@
 import { Card, CardHeader } from '@/components/common/Card';
+import { DashboardEmptyMessage } from '@/components/dashboard/DashboardEmptyMessage';
 import { colorTokens } from '@/constants/tokens';
 import type { OccupancySlice } from '@/types/dashboard';
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
@@ -11,6 +12,15 @@ interface OccupancyChartProps {
 }
 
 export function OccupancyChart({ percent, occupied, vacant, slices }: OccupancyChartProps) {
+  if (!slices.some((slice) => slice.value > 0)) {
+    return (
+      <Card>
+        <CardHeader title="Occupancy Overview" />
+        <DashboardEmptyMessage>No bed occupancy data available.</DashboardEmptyMessage>
+      </Card>
+    );
+  }
+
   return (
     <Card>
       <CardHeader title="Occupancy Overview" />

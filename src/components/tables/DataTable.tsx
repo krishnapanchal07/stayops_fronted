@@ -19,6 +19,7 @@ interface DataTableProps<T> {
   searchFilter?: (row: T, query: string) => boolean;
   pageSize?: number;
   isLoading?: boolean;
+  isRefreshing?: boolean;
   isError?: boolean;
   onRetry?: () => void;
   emptyTitle?: string;
@@ -46,6 +47,7 @@ export function DataTable<T>({
   searchFilter,
   pageSize = 6,
   isLoading = false,
+  isRefreshing = false,
   isError = false,
   onRetry,
   emptyTitle,
@@ -107,7 +109,7 @@ export function DataTable<T>({
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-surface" aria-busy={isLoading || isRefreshing}>
       {searchable ? (
         <div className="border-b border-border p-4">
           <div className="max-w-sm">
@@ -131,7 +133,7 @@ export function DataTable<T>({
       ) : pageRows.length === 0 ? (
         <EmptyState title={emptyTitle} description={emptyDescription} />
       ) : (
-        <div className={cn('overflow-x-auto', renderMobile && 'hidden md:block')}>
+        <div data-table-scroll className={cn('overflow-x-auto', renderMobile && 'hidden md:block')}>
           <table className="min-w-full text-left">
             <thead className="bg-background">
               <tr>
@@ -199,6 +201,9 @@ export function DataTable<T>({
           total={total}
           onPageChange={serverPagination?.onPageChange ?? setPage}
         />
+      ) : null}
+      {isRefreshing ? (
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-primary/50" aria-hidden="true" />
       ) : null}
     </div>
   );

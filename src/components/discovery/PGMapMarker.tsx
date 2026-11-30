@@ -67,7 +67,7 @@ export const PGMapMarker = memo(function PGMapMarker({
     element.setAttribute('role', 'link');
     element.setAttribute(
       'aria-label',
-      `View ${pg.name}, from ${(Number.isFinite(pg.startingRent) ? formatINR(pg.startingRent) : 'Rooms coming soon')} per bed per month. Property location.`,
+      `View ${pg.name}, from ${(Number.isFinite(pg.startingRent) ? formatINR(pg.startingRent) : 'Rooms coming soon')} per bed per month. ${pg.location?.precision === 'approximate-locality' ? 'Approximate demo location.' : 'Property location.'}`,
     );
     element.addEventListener('focus', focus);
     element.addEventListener('blur', blur);
@@ -77,7 +77,7 @@ export const PGMapMarker = memo(function PGMapMarker({
       element.removeEventListener('blur', blur);
       element.removeEventListener('keydown', activate);
     };
-  }, [pg.id, pg.name, pg.startingRent, highlighted, compact, onHighlight, onOpen]);
+  }, [pg.id, pg.name, pg.startingRent, pg.location?.precision, highlighted, compact, onHighlight, onOpen]);
   if (!pg.location) return null;
   return (
     <Marker
@@ -95,7 +95,7 @@ export const PGMapMarker = memo(function PGMapMarker({
         <br />
         From {(Number.isFinite(pg.startingRent) ? formatINR(pg.startingRent) : 'Rooms coming soon')} / bed / month
         <br />
-        {pg.city} · property location
+        {pg.city} · {pg.location.precision === 'approximate-locality' ? 'approximate demo location' : 'property location'}
       </Tooltip>
     </Marker>
   );

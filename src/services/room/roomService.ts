@@ -49,7 +49,7 @@ export const roomService={
   async getPublicPage(propertyId:string,page:number) {const p=await workflowRequest<Page>('get',`/public/rooms?${new URLSearchParams({propertyId,limit:'6',offset:String((page-1)*6)})}`);return {...p,items:p.items.map(normalize)};},
   async getAvailablePage(filters:FindRoomFilters,page=1,limit=8) {
     const result=await workflowRequest<Page>('get',`/public/available-beds?${new URLSearchParams({...filters,limit:String(limit),offset:String((page-1)*limit)})}`);
-    return {items:toAvailableListings(result.items.map(normalize)),total:result.total};
+    return {items:toAvailableListings(result.items.map(normalize)),total:result.total,offset:result.offset};
   },
   async listAvailableListings(filters:FindRoomFilters):Promise<AvailableBedListing[]> {
     return (await roomService.getAvailablePage(filters,1,12)).items;
