@@ -1,34 +1,25 @@
 import { Avatar } from '@/components/common/Avatar';
-import { Breadcrumb } from '@/components/common/Breadcrumb';
 import { Dropdown } from '@/components/common/Dropdown';
-import { RoleCode } from '@/constants/roles';
+import { Logo } from '@/components/common/Logo';
 import type { User } from '@/types/user';
-import type { BreadcrumbItem } from '@/types/ui';
 import { useAppDispatch } from '@/hooks/useAppDispatch';
 import { useAppSelector } from '@/hooks/useAppSelector';
-import { PATHS } from '@/routes/paths';
-import { setMobileNavOpen, toggleSidebarCollapsed } from '@/store/slices/uiSlice';
+import { getHomePath } from '@/routes/paths';
+import { setMobileNavOpen } from '@/store/slices/uiSlice';
 import { getProfilePath } from '@/utils/profilePath';
-import { ChevronDown, LogOut, Menu, Settings, UserCircle } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { ChevronDown, LogOut, Menu, UserCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 
 interface TopbarProps {
   user: User;
-  breadcrumbs: BreadcrumbItem[];
   onLogout: () => void;
 }
 
-export function Topbar({ user, breadcrumbs, onLogout }: TopbarProps) {
+export function Topbar({ user, onLogout }: TopbarProps) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const isMobileNavOpen = useAppSelector((state) => state.ui.isMobileNavOpen);
-  const isSidebarCollapsed = useAppSelector((state) => state.ui.isSidebarCollapsed);
   const profilePath = getProfilePath(user.role);
-
-  const settingsPath =
-    user.role === RoleCode.SUPER_ADMIN || user.role === RoleCode.OWNER
-      ? PATHS.admin.settings
-      : profilePath;
 
   return (
     <header className="flex h-[72px] items-center gap-2 border-b border-border bg-surface px-4 sm:gap-4 sm:px-6">
@@ -42,18 +33,14 @@ export function Topbar({ user, breadcrumbs, onLogout }: TopbarProps) {
       >
         <Menu className="h-5 w-5" />
       </button>
-      <button
-        type="button"
-        className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl text-text-secondary hover:bg-background lg:inline-flex"
-        aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        aria-controls="desktop-sidebar"
-        aria-expanded={!isSidebarCollapsed}
-        onClick={() => dispatch(toggleSidebarCollapsed())}
-      >
-        <Menu className="h-5 w-5" />
-      </button>
 
-      <Breadcrumb items={breadcrumbs} topbar />
+      <Link
+        to={getHomePath(user.role)}
+        aria-label="StayOps dashboard"
+        className="inline-flex shrink-0 items-center rounded-xl"
+      >
+        <Logo />
+      </Link>
 
       <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
         <Dropdown
@@ -63,12 +50,6 @@ export function Topbar({ user, breadcrumbs, onLogout }: TopbarProps) {
               label: 'Profile',
               icon: <UserCircle className="h-4 w-4" />,
               onSelect: () => navigate(profilePath),
-            },
-            {
-              id: 'settings',
-              label: 'Settings',
-              icon: <Settings className="h-4 w-4" />,
-              onSelect: () => navigate(settingsPath),
             },
             {
               id: 'logout',

@@ -17,7 +17,6 @@ import {
   MessageSquareWarning,
   Receipt,
   Search,
-  Settings,
   Shield,
   UserCircle,
   Users,
@@ -125,19 +124,6 @@ const adminGroups: NavGroup[] = [
         path: PATHS.admin.reports,
         icon: BarChart3,
         requiredPermission: Permission.FINANCE_REPORT_VIEW,
-      },
-    ],
-  },
-  {
-    id: 'other',
-    label: 'Other',
-    items: [
-      {
-        id: 'settings',
-        label: 'Settings',
-        path: PATHS.admin.settings,
-        icon: Settings,
-        requiredPermission: Permission.SETTINGS_VIEW,
       },
     ],
   },

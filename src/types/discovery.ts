@@ -6,7 +6,7 @@ export interface DiscoveryLocation {
   latitude: number;
   longitude: number;
   precision: 'approximate-locality' | 'property';
-  source: 'demo-fixture' | 'database';
+  source: 'database';
 }
 
 export interface DiscoveryBounds {
@@ -42,7 +42,7 @@ export interface DiscoveryRoom {
 /** Public projection: excludes revenue, staff contacts, and operational activity. */
 export interface PublicPG extends Pick<
   Property,
-  'id' | 'name' | 'address' | 'city' | 'state' | 'postalCode' | 'type' | 'description'
+  'id' | 'name' | 'address' | 'city' | 'state' | 'postalCode' | 'type' | 'description' | 'isDemo'
 > {
   genderPolicy?: DiscoveryGender;
   location: DiscoveryLocation | null;

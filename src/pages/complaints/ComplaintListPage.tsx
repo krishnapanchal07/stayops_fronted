@@ -209,14 +209,14 @@ export function ComplaintListPage() {
       header: 'Created',
       accessor: 'createdAt',
       sortable: true,
-      render: (row) => formatShortDate(row.createdAt.slice(0, 10)),
+      render: (row) => formatShortDate(row.createdAt),
     },
     {
       id: 'due',
       header: 'Due',
       accessor: 'dueAt',
       sortable: true,
-      render: (row) => formatDateTime(row.dueAt),
+      render: (row) => <span title={formatDateTime(row.dueAt)}>{formatShortDate(row.dueAt)}</span>,
     },
     {
       id: 'actions',
@@ -314,7 +314,7 @@ export function ComplaintListPage() {
               ))}
             </div>
           ) : (
-            <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid items-end gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
               <Select
                 label="Property"
                 name="propertyId"
@@ -433,6 +433,7 @@ export function ComplaintListPage() {
                 }
               />
               <SearchInput
+                className="block"
                 value={table.search}
                 placeholder="Search ID, tenant, room, title"
                 aria-label="Search complaints"

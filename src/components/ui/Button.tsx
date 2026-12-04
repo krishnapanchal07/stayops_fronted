@@ -9,6 +9,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   ghost: 'bg-transparent text-primary hover:bg-primary-soft',
   danger: 'bg-danger text-white hover:bg-red-600 shadow-sm',
   success: 'bg-success text-white hover:bg-green-600 shadow-sm',
+  filter: 'bg-blue-700 text-white enabled:hover:bg-blue-800 shadow-sm',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

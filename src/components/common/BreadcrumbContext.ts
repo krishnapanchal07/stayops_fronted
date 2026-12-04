@@ -1,3 +1,3 @@
 import { createContext } from 'react';
 
-export const TopbarBreadcrumbContext = createContext(false);
+export const HidePageBreadcrumbContext = createContext(false);

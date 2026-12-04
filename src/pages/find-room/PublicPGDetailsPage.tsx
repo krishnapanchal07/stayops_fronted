@@ -147,7 +147,11 @@ function PublicPGDetails({ propertyId }: { propertyId: string }) {
         <ArrowLeft size={15} />
         Back to all properties
       </Link>
-      {property.isDemo && <p className="mb-4 rounded-xl bg-warning-soft p-3">DEMO — development accommodation, not a real listing.</p>}
+      {property.isDemo && (
+        <p className="mb-4 rounded-xl bg-warning-soft p-3">
+          Fictional accommodation for the StayOps demonstration. Images, pricing, and availability are illustrative.
+        </p>
+      )}
       <PropertyGallery propertyId={property.id} images={property.images ?? []} editable={false} onChange={reload} />
       <div className="mt-6 grid gap-7 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div>

@@ -23,9 +23,6 @@ const uiSlice = createSlice({
   name: 'ui',
   initialState,
   reducers: {
-    toggleSidebarCollapsed(state) {
-      state.isSidebarCollapsed = !state.isSidebarCollapsed;
-    },
     setSidebarCollapsed(state, action: PayloadAction<boolean>) {
       state.isSidebarCollapsed = action.payload;
     },
@@ -45,7 +42,6 @@ const uiSlice = createSlice({
 });
 
 export const {
-  toggleSidebarCollapsed,
   setSidebarCollapsed,
   setMobileNavOpen,
   showToast,

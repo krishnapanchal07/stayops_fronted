@@ -11,7 +11,6 @@ import { InquiryDetailsPage } from '@/pages/admin/inquiries/InquiryDetailsPage';
 import { InquiryListPage } from '@/pages/admin/inquiries/InquiryListPage';
 import { TenantDetailsPage } from '@/pages/admin/tenants/TenantDetailsPage';
 import { TenantListPage } from '@/pages/admin/tenants/TenantListPage';
-import { ModulePlaceholderPage } from '@/pages/common/ModulePlaceholderPage';
 import { StaffProfilePage } from '@/pages/common/StaffProfilePage';
 import { FindRoomDetailsPage } from '@/pages/find-room/FindRoomDetailsPage';
 import { FindRoomPage } from '@/pages/find-room/FindRoomPage';
@@ -49,8 +48,6 @@ export interface AppRouteDefinition {
   roles: RoleCode[];
   permission?: Permission;
 }
-
-const placeholder = <ModulePlaceholderPage />;
 
 const ADMIN_ROLES = [RoleCode.SUPER_ADMIN, RoleCode.OWNER];
 
@@ -197,12 +194,6 @@ export const appRouteDefinitions: AppRouteDefinition[] = [
     element: <ReportsPage />,
     roles: ADMIN_ROLES,
     permission: Permission.FINANCE_REPORT_VIEW,
-  },
-  {
-    path: PATHS.admin.settings,
-    element: placeholder,
-    roles: ADMIN_ROLES,
-    permission: Permission.SETTINGS_VIEW,
   },
   {
     path: PATHS.admin.profile,

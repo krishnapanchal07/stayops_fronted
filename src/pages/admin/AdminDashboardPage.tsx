@@ -1,4 +1,3 @@
-import { FinanceFilters, type FinanceDashboardFilters } from '@/components/finance/FinanceFilters';
 import { Card, CardHeader } from '@/components/common/Card';
 import { ActivityList } from '@/components/dashboard/ActivityList';
 import { DashboardRows } from '@/components/dashboard/DashboardRows';
@@ -13,33 +12,32 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { PATHS } from '@/routes/paths';
 import { dashboardService } from '@/services/dashboard/dashboardService';
-import { formatINR } from '@/utils/format';
-import { useCallback, useState } from 'react';
+import { formatINR, formatShortDate } from '@/utils/format';
 import { Link } from 'react-router-dom';
+
+const statGridClassName =
+  'grid gap-5 sm:grid-cols-2 sm:max-lg:[&>*:last-child]:col-span-2 lg:max-xl:grid-cols-6 lg:max-xl:[&>*:nth-child(-n+3)]:col-span-2 lg:max-xl:[&>*:nth-child(n+4)]:col-span-3 xl:grid-cols-5';
 
 export function AdminDashboardPage() {
   const user = useCurrentUser();
-  const [financeFilters,setFinanceFilters]=useState<FinanceDashboardFilters>({propertyId:'',fromDate:'',toDate:''});
-  const loader = useCallback(() => dashboardService.getAdminDashboard({...financeFilters}), [financeFilters]);
-  const { data, status, error, reload } = useAsyncResource(loader);
+  const { data, status, error, reload } = useAsyncResource(dashboardService.getAdminDashboard);
   const firstName = user?.name.split(' ')[0] ?? 'there';
 
   return (
-    <div>
-      <div className="mb-6">
+    <div className="space-y-5">
+      <div>
         <h1 className="typo-page-title">Welcome back, {firstName} 👋</h1>
         <p className="typo-secondary mt-1">Here’s what’s happening in your properties.</p>
       </div>
 
-      <FinanceFilters value={financeFilters} onChange={setFinanceFilters} />
-      {status === 'loading' ? <DashboardSkeleton /> : null}
+      {status === 'loading' ? <DashboardSkeleton cards={5} statGridClassName={statGridClassName} /> : null}
       {status === 'error' ? (
         <ErrorState description={error ?? undefined} onRetry={reload} />
       ) : null}
 
       {status === 'success' && data ? (
         <div className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className={statGridClassName}>
             {data.stats.map((metric) => (
               <StatCard key={metric.id} metric={metric} />
             ))}
@@ -52,13 +50,13 @@ export function AdminDashboardPage() {
               vacant={data.occupancy.vacant}
               slices={data.occupancy.slices}
             />
-            <TrendChart title="Monthly Revenue" data={data.monthlyRevenue} emptyMessage="No revenue recorded for the selected filters." />
+            <TrendChart title="Monthly Revenue" data={data.monthlyRevenue} emptyMessage="No revenue recorded." />
           </div>
 
           <div className="grid gap-5 xl:min-h-44 xl:grid-cols-2">
             <Card>
               <CardHeader title="Pending Payments" />
-              <DashboardRows items={data.pendingPayments} emptyMessage="No pending payments for the selected filters.">
+              <DashboardRows items={data.pendingPayments} emptyMessage="No pending payments.">
                 {(rows) => (
                   <div className="overflow-x-auto">
                     <table className="min-w-full text-left">
@@ -77,7 +75,7 @@ export function AdminDashboardPage() {
                             <td className="py-3 font-medium">{row.tenant}</td>
                             <td className="py-3 text-muted">{row.room}</td>
                             <td className="py-3">{formatINR(row.amount)}</td>
-                            <td className="py-3 text-muted">{row.dueDate}</td>
+                            <td className="py-3 text-muted">{formatShortDate(row.dueDate)}</td>
                             <td className="py-3">
                               <StatusPill value={row.status} />
                             </td>

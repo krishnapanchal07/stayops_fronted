@@ -47,6 +47,7 @@ export const PGListingCard = memo(function PGListingCard({
                 ? 'Approximate demo location'
                 : pg.location ? 'Saved map location' : 'Map location unavailable'}
             </span>
+            {pg.isDemo && <span className="text-[10px] text-text-secondary">Fictional listing</span>}
           </div>
           <h2 className="text-xl font-bold tracking-tight">
             <Link to={publicPropertyDetailPath(pg.id)} className="hover:text-primary">

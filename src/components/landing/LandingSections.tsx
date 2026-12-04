@@ -13,8 +13,9 @@ import {
   WashingMachine,
   Sparkles,
   ClipboardList,
-  LogIn,
-  Headphones,
+  GraduationCap,
+  Receipt,
+  Wrench,
   MessageCircle,
   Check,
   Building2,
@@ -38,9 +39,9 @@ const reasons = [
     text: 'A space to yourself or room for company. Compare your options.',
   },
   {
-    icon: ShieldCheck,
-    title: 'Organized Visitor Security',
-    text: 'Visitor requests and entry records help property teams stay organized.',
+    icon: MessageCircle,
+    title: 'Direct Room Inquiries',
+    text: 'Send your preferred move-in date and room requirements to the property team.',
   },
 ];
 export function WhyStayOpsSection() {
@@ -154,78 +155,78 @@ export function AmenitiesSection() {
     </section>
   );
 }
-const operations = [
+const studentFeatures = [
   {
-    icon: ShieldCheck,
-    title: 'Visitor Management',
-    text: 'Keep visitor requests and approvals in one place.',
-  },
-  {
-    icon: LogIn,
-    title: 'Entry/Exit Tracking',
-    text: 'Help security teams maintain organized movement logs.',
+    icon: MessageCircle,
+    title: 'Send an inquiry',
+    text: 'Tell the property team where you want to stay and when you plan to move in.',
   },
   {
     icon: ClipboardList,
-    title: 'Organized Property Operations',
-    text: 'Give property teams a shared view of day-to-day work.',
+    title: 'Check your room details',
+    text: 'After move-in, see your assigned property, room, and bed in your tenant account.',
   },
   {
-    icon: Headphones,
-    title: 'Resident Support',
-    text: 'Track support requests and maintenance issues.',
+    icon: Receipt,
+    title: 'Keep track of rent',
+    text: 'Review invoices and payment history, and download receipts for completed payments.',
+  },
+  {
+    icon: Wrench,
+    title: 'Report a maintenance issue',
+    text: 'Report a room or property issue and follow its status as the team works on it.',
   },
 ];
-export function SecuritySection() {
+export function StudentsSection() {
   return (
-    <section className="so-section so-wrap so-security" id="for-owners">
+    <section className="so-section so-wrap so-students" id="for-students" aria-labelledby="students-title">
       <div className="so-operations-art" data-reveal>
         <div className="so-operations-top">
           <Logo />
-          <span>PLATFORM CAPABILITIES</span>
+          <span>TENANT ACCOUNT</span>
         </div>
-        <div className="so-operations-shield">
-          <ShieldCheck size={64} strokeWidth={1} />
+        <div className="so-operations-icon">
+          <GraduationCap size={64} strokeWidth={1} aria-hidden="true" />
         </div>
         <h3>
-          A little more organized.
-          <br />A lot more peace of mind.
+          Your stay details
+          <br />in one place.
         </h3>
-        <div className="so-operations-row">
-          <span className="so-icon">
-            <Users size={20} />
-          </span>
-          <div>
-            <strong>Visitor requests</strong>
-            <span>Manage approvals in one place</span>
-          </div>
-          <Check size={19} />
-        </div>
         <div className="so-operations-row">
           <span className="so-icon">
             <ClipboardList size={20} />
           </span>
           <div>
-            <strong>Property operations</strong>
-            <span>Keep everyday work connected</span>
+            <strong>My Room</strong>
+            <span>Property, room, and bed details</span>
           </div>
           <Check size={19} />
         </div>
-        <p>Illustrative view of StayOps tools</p>
+        <div className="so-operations-row">
+          <span className="so-icon">
+            <Receipt size={20} />
+          </span>
+          <div>
+            <strong>Payments</strong>
+            <span>Rent invoices and receipts</span>
+          </div>
+          <Check size={19} />
+        </div>
+        <p>Tenant account preview</p>
       </div>
       <div>
-        <p className="so-eyebrow">FOR RESIDENTS. FOR PROPERTY TEAMS.</p>
-        <h2>
-          Designed for better,
+        <p className="so-eyebrow">FOR STUDENTS</p>
+        <h2 id="students-title">
+          Find your PG.
           <br />
-          <em>safer living.</em>
+          <em>Manage your stay.</em>
         </h2>
         <p className="so-section-intro">
-          A comfortable stay goes beyond four walls. StayOps helps teams coordinate the work behind
-          everyday living.
+          Compare rooms by location, budget, and sharing type. Once you move in, use your tenant
+          account to see your room details, rent, and maintenance updates.
         </p>
         <div className="so-operations-list">
-          {operations.map(({ icon: Icon, title, text }) => (
+          {studentFeatures.map(({ icon: Icon, title, text }) => (
             <div data-reveal key={title}>
               <Icon size={21} />
               <div>
@@ -235,12 +236,8 @@ export function SecuritySection() {
             </div>
           ))}
         </div>
-        <p className="so-fine-print">
-          Platform tools support property operations; physical security and services depend on the
-          individual property.
-        </p>
         <Link className="so-text-link" to={PATHS.login}>
-          Property team login <ArrowUpRight size={18} />
+          Tenant login <ArrowUpRight size={18} />
         </Link>
       </div>
     </section>
@@ -256,16 +253,15 @@ export function LandingCTA() {
           <br />
           <em>your next PG?</em>
         </h2>
-        <p>Find your space. Send an inquiry. Take the next step.</p>
+        <p>Compare available rooms and send an inquiry about the stay that fits you.</p>
         <div className="so-cta-actions">
           <Link className="so-button" to={PATHS.findRoom}>
             Explore Rooms <ArrowUpRight size={18} />
           </Link>
           <Link className="so-button so-button-outline" to={PATHS.inquiry}>
-            Get Started <ArrowUpRight size={18} />
+            Create Inquiry <ArrowUpRight size={18} />
           </Link>
         </div>
-        <p className="so-fine-print">Get started with the existing StayOps inquiry form.</p>
       </div>
       <span className="so-cta-mark" aria-hidden="true">
         S

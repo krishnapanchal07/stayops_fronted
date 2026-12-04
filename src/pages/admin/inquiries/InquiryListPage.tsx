@@ -81,6 +81,7 @@ export function InquiryListPage() {
       id: 'phone',
       header: 'Phone',
       accessor: 'phone',
+      className: 'min-w-36 whitespace-nowrap',
       render: (row) => row.phone ? formatPhone(row.phone) : '—',
     },
     {
@@ -95,6 +96,7 @@ export function InquiryListPage() {
       header: 'Submitted',
       accessor: 'createdAt',
       sortable: true,
+      className: 'w-px whitespace-nowrap',
       render: (row) => formatShortDate(row.createdAt),
     },
     {

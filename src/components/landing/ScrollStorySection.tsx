@@ -1,12 +1,12 @@
 import { RoomScene } from './RoomScene';
-import { Wifi, Snowflake, BookOpen, Users, ShieldCheck } from 'lucide-react';
+import { Wifi, Snowflake, BookOpen, Users, WashingMachine } from 'lucide-react';
 
 const features = [
   { icon: Wifi, label: 'Wi-Fi' },
   { icon: Snowflake, label: 'AC' },
   { icon: BookOpen, label: 'Study Area' },
   { icon: Users, label: 'Flexible Sharing' },
-  { icon: ShieldCheck, label: 'Visitor Security' },
+  { icon: WashingMachine, label: 'Laundry' },
 ];
 export function ScrollStorySection() {
   return (
@@ -50,11 +50,7 @@ export function ScrollStorySection() {
           <p className="so-story-message">
             Start with a room. <strong>Find your rhythm.</strong>
           </p>
-          <p>
-            Room and property amenities vary. Explore each listing for details.
-            <br />
-            Visitor management is a StayOps platform capability.
-          </p>
+          <p>Room and property amenities vary. Explore each listing for details.</p>
         </div>
         <div className="so-story-track" aria-hidden="true">
           <span />

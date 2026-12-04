@@ -3,12 +3,16 @@ import { Skeleton } from '@/components/feedback/Skeleton';
 
 interface DashboardSkeletonProps {
   cards?: number;
+  statGridClassName?: string;
 }
 
-export function DashboardSkeleton({ cards = 4 }: DashboardSkeletonProps) {
+export function DashboardSkeleton({
+  cards = 4,
+  statGridClassName = 'grid gap-4 sm:grid-cols-2 xl:grid-cols-4',
+}: DashboardSkeletonProps) {
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className={statGridClassName}>
         {Array.from({ length: cards }, (_, index) => (
           <Card key={index}>
             <div className="flex gap-4">

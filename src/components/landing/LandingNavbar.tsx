@@ -58,7 +58,7 @@ export function LandingNavbar() {
           }}
         >
           <Link to={PATHS.findRoom}>Explore Rooms</Link>
-          <a href="#for-owners">For Owners</a>
+          <a href="#for-students">For Students</a>
           <a href="#how-it-works">How It Works</a>
           <a href="#about">About</a>
           <Link className="so-login" to={PATHS.login}>

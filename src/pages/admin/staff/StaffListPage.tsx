@@ -278,7 +278,7 @@ export function StaffListPage() {
               />
             </div>
             <div className="mt-3">
-              <Button variant="outline" onClick={() => setFilters(emptyStaffFilters())} disabled={!filtersActive}>
+              <Button variant="filter" onClick={() => setFilters(emptyStaffFilters())} disabled={!filtersActive}>
                 Clear Filters
               </Button>
             </div>

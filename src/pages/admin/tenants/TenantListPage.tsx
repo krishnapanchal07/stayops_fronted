@@ -241,7 +241,7 @@ export function TenantListPage() {
           </div>
 
           <Card>
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid items-center gap-3 md:grid-cols-2 xl:grid-cols-4">
               <SearchInput
                 value={filters.query}
                 onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))}
@@ -331,9 +331,7 @@ export function TenantListPage() {
                   }))
                 }
               />
-            </div>
-            <div className="mt-3">
-              <Button variant="outline" onClick={() => setFilters(emptyTenantFilters)} disabled={!filtersActive}>
+              <Button variant="filter" onClick={() => setFilters(emptyTenantFilters)} disabled={!filtersActive}>
                 Clear Filters
               </Button>
             </div>

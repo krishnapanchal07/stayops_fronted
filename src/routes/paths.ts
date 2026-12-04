@@ -51,7 +51,6 @@ export const PATHS = {
     reports: '/admin/finance/reports',
 
 
-    settings: '/admin/settings',
     profile: '/admin/profile',
   },
 

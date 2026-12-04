@@ -73,7 +73,7 @@ export function MaintenanceTaskListPage() {
       header: 'Due',
       accessor: 'dueDate',
       sortable: true,
-      render: (row) => formatDateTime(row.dueDate),
+      render: (row) => <span title={formatDateTime(row.dueDate)}>{formatShortDate(row.dueDate)}</span>,
     },
     {
       id: 'status',
@@ -179,7 +179,7 @@ export function MaintenanceTaskListPage() {
                       <StatusPill value={COMPLAINT_PRIORITY_LABELS[row.priority]} />
                       <StatusPill value={MAINTENANCE_STATUS_LABELS[row.status]} />
                     </div>
-                    <p className="typo-helper">Due {formatShortDate(row.dueDate.slice(0, 10))}</p>
+                    <p className="typo-helper">Due {formatShortDate(row.dueDate)}</p>
                     <Button size="sm" variant="outline" onClick={() => navigate(taskHref(location.pathname, row.id))}>
                       View
                     </Button>

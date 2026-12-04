@@ -380,7 +380,11 @@ export function RoomListPage() {
               />
             </div>
             <div className="mt-3">
-              <Button variant="outline" onClick={() => setFilters(emptyRoomFilters)} disabled={!filtersActive}>
+              <Button
+                variant="filter"
+                onClick={() => setFilters(emptyRoomFilters)}
+                disabled={!filtersActive}
+              >
                 Clear Filters
               </Button>
             </div>

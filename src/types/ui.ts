@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success' | 'filter';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 export type BadgeVariant = 'success' | 'warning' | 'danger' | 'info' | 'muted' | 'primary';
 export type AlertVariant = 'success' | 'warning' | 'danger' | 'info';

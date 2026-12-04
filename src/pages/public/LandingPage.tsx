@@ -8,7 +8,7 @@ import {
   HowItWorksSection,
   LandingCTA,
   LandingFooter,
-  SecuritySection,
+  StudentsSection,
   WhyStayOpsSection,
 } from '@/components/landing/LandingSections';
 import { useLandingMotion } from '@/hooks/useLandingMotion';
@@ -30,7 +30,7 @@ export default function LandingPage() {
         <HowItWorksSection />
         <FeaturedPGSection />
         <AmenitiesSection />
-        <SecuritySection />
+        <StudentsSection />
         <LandingCTA />
       </main>
       <LandingFooter />

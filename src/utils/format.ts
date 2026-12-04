@@ -16,13 +16,12 @@ export function greetingForHour(hour = new Date().getHours()): string {
 
 export function formatShortDate(value: string | null | undefined): string {
   if (!value) return '—';
-  const parsed = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return value;
-  return new Intl.DateTimeFormat('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(parsed);
+  const date = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/u.exec(value);
+  if (!date || Number.isNaN(Date.parse(value))) return value;
+
+  // Keep the calendar date supplied by the API, including for timestamps with offsets.
+  const [, year, month, day] = date;
+  return `${day}-${month}-${year.slice(-2)}`;
 }
 
 export function formatDateTime(value: string | null | undefined): string {

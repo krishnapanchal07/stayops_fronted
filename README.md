@@ -2,6 +2,12 @@
 
 # StayOps
 
+## Phase 9 demonstration
+
+Find Room, map pins, inquiry options, inventory and role dashboards use live StayOps API data. The Phase 9 backend seed populates eight Gujarati cities with fictional residences and shows a disclosure on discovery results and property details. Demo map pins represent approximate localities. Residence names appear normally, and listing cards mark fictional accommodations. Images are generated reference examples for the fictional inventory.
+
+See the backend Phase 9 commands for backup, provisioning, account verification, and audit. Representative credentials are kept outside this repository. Production discovery excludes fictional listings.
+
 StayOps is a role-based PG / Hostel management platform.
 
 The frontend includes the design system, layouts, API-backed authentication,

@@ -88,7 +88,8 @@ function projectProperty(property: PublicPropertyData, listings: AvailableBedLis
   return {
     id: property.id,
     genderPolicy: property.genderPolicy ?? undefined,
-    name: property.isDemo && !property.name.startsWith('DEMO') ? 'DEMO · ' + property.name : property.name,
+    name: property.name,
+    isDemo: property.isDemo,
     address: property.address,
     city: property.city,
     state: property.state,

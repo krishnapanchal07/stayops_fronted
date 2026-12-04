@@ -57,9 +57,19 @@ export function PropertyListPage() {
   const [sort, setSort] = useState({id:'name',direction:'asc' as 'asc' | 'desc'});
 
   const {status: statusFilter, type: typeFilter, city: cityFilter} = filters;
-  const [ownerFilter,setOwnerFilter] = useState('');
-  const { data: owners } = useAsyncResource(propertyService.getOwners);
-  const loader = useCallback(() => propertyService.getPage(new URLSearchParams({status:statusFilter,type:typeFilter,city:cityFilter,...(ownerFilter ? {ownerUserId:ownerFilter} : {}),query,offset:String((page-1)*6),limit:'6',sortBy:sort.id,sortDirection:sort.direction})), [statusFilter,typeFilter,cityFilter,ownerFilter,query,page,sort]);
+  const loader = useCallback(
+    () => propertyService.getPage(new URLSearchParams({
+      status: statusFilter,
+      type: typeFilter,
+      city: cityFilter,
+      query,
+      offset: String((page - 1) * 6),
+      limit: '6',
+      sortBy: sort.id,
+      sortDirection: sort.direction,
+    })),
+    [statusFilter, typeFilter, cityFilter, query, page, sort],
+  );
   const { data, status, isRefreshing, error, reload: reloadList } = useAsyncResource(loader, { keepPreviousData: true, paused: query !== filters.query });
   const { data: summaryData, reload: reloadSummary } = useAsyncResource(propertyService.getPropertySummary);
   const reload = () => { reloadList(); reloadSummary(); };
@@ -73,7 +83,7 @@ export function PropertyListPage() {
   const filtered = data?.items ?? [];
   const summary = summaryData ?? {totalProperties:0,activeProperties:0,totalRooms:0,occupancyPercent:0};
   const cities = summaryData?.cities ?? [];
-  const filtersActive = Boolean(filters.query || filters.status || filters.type || filters.city || ownerFilter);
+  const filtersActive = Boolean(filters.query || filters.status || filters.type || filters.city);
 
   const openCreate = () => {
     setFormMode('create');
@@ -258,8 +268,7 @@ export function PropertyListPage() {
           </div>
 
           <Card>
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-              <Select name="ownerFilter" aria-label="Filter owner" value={ownerFilter} options={[{label:'All owners',value:''},...(owners ?? []).map(o=>({label:o.name,value:o.id}))]} onChange={event=>{setOwnerFilter(event.target.value);setPage(1);}} />
+            <div className="grid items-center gap-3 md:grid-cols-2 xl:grid-cols-5">
               <SearchInput
                 value={filters.query}
                 onChange={(event) => storeFilters((current) => ({ ...current, query: event.target.value }))}
@@ -310,8 +319,8 @@ export function PropertyListPage() {
                 onChange={(event) => {setPage(1);setFilters((current) => ({ ...current, city: event.target.value }));}}
               />
               <Button
-                variant="outline"
-                onClick={() => {setFilters(emptyFilters);setOwnerFilter('');setPage(1);}}
+                variant="filter"
+                onClick={() => setFilters(emptyFilters)}
                 disabled={!filtersActive}
               >
                 Clear Filters
