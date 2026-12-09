@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Button } from '@/components/ui/Button';
 import { imageUrl, propertyService } from '@/services/property/propertyService';
 import type { PropertyImage } from '@/types/property';
+import { FileButton } from '@mantine/core';
 
 export const MAX_IMAGE_SIZE_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGES = 12;
@@ -19,12 +20,13 @@ export function PropertyPhoto({ image, large = false }: { image?: PropertyImage 
 
 export function ImageSelection({ files, onChange, existing = 0, disabled = false }: { files: File[]; onChange: (files: File[]) => void; existing?: number; disabled?: boolean }) {
   const [error, setError] = useState('');
+  const resetFileInput = useRef<() => void>(null);
   return <div className="space-y-3">
-    <label className="block text-sm font-medium">Property images (JPG, PNG or WebP; each less than 4 MB; maximum {MAX_IMAGES})
-      <input aria-label="Property images" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={disabled}
-        className="mt-2 block w-full text-sm" onChange={event => {
-          const selected = Array.from(event.target.files ?? []);
-          event.target.value = '';
+    <div>
+      <p className="text-sm font-medium">Property images (JPG, PNG or WebP; each less than 4 MB; maximum {MAX_IMAGES})</p>
+      <FileButton resetRef={resetFileInput} accept="image/jpeg,image/png,image/webp" multiple disabled={disabled}
+        inputProps={{ disabled }} onChange={selected => {
+          resetFileInput.current?.();
           if (files.length + existing + selected.length > MAX_IMAGES) { setError(`Select at most ${MAX_IMAGES - existing - files.length} more images.`); return; }
           const errors: string[] = [];
           const valid = selected.filter(file => {
@@ -33,8 +35,14 @@ export function ImageSelection({ files, onChange, existing = 0, disabled = false
             return !reason;
           });
           setError(errors.join(' ')); onChange([...files, ...valid]);
-        }} />
-    </label>
+        }}>
+        {(triggerProps) => (
+          <Button {...triggerProps} type="button" size="sm" variant="outline" disabled={disabled} className="mt-2">
+            Choose property images
+          </Button>
+        )}
+      </FileButton>
+    </div>
     {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{files.map((file, index) => <div key={`${file.name}-${index}`}>
       <FilePreview file={file} />

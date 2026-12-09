@@ -71,7 +71,7 @@ export function AssignComplaintModal({
           value={staffId}
           placeholder="Select staff"
           options={staff.map((person) => ({ value: person.id, label: person.name }))}
-          onChange={(event) => setStaffId(event.target.value)}
+          onChange={(selectedValue) => setStaffId(selectedValue)}
         />
         <ComplaintPrioritySelector value={priority} onChange={setPriority} />
         <TextInput label="Estimated Cost" name="estimatedCost" type="number" min={0} step="0.01"

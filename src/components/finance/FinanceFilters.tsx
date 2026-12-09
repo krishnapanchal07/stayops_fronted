@@ -39,7 +39,7 @@ export function FinanceFilters({
             },
             ...(resource.data ?? []).map((p) => ({ value: p.id, label: p.name })),
           ]}
-          onChange={(event) => onChange({ ...value, propertyId: event.target.value })}
+          onChange={(selectedValue) => onChange({ ...value, propertyId: selectedValue })}
         />
         <DateInput
           label="From date"

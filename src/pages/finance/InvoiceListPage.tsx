@@ -259,8 +259,8 @@ export function InvoiceListPage() {
                   label: property.name,
                 })),
               ]}
-              onChange={(event) =>
-                setFilters((current) => ({ ...current, propertyId: event.target.value }))
+              onChange={(selectedValue) =>
+                setFilters((current) => ({ ...current, propertyId: selectedValue }))
               }
             />
             <Select
@@ -274,10 +274,10 @@ export function InvoiceListPage() {
                   label: INVOICE_STATUS_LABELS[value],
                 })),
               ]}
-              onChange={(event) =>
+              onChange={(selectedValue) =>
                 setFilters((current) => ({
                   ...current,
-                  status: event.target.value as InvoiceFilters['status'],
+                  status: selectedValue as InvoiceFilters['status'],
                 }))
               }
             />
@@ -300,10 +300,10 @@ export function InvoiceListPage() {
                 { value: 'OVERDUE', label: 'Overdue' },
                 { value: 'PAID', label: 'Paid' },
               ]}
-              onChange={(event) =>
+              onChange={(selectedValue) =>
                 setFilters((current) => ({
                   ...current,
-                  dueStatus: event.target.value as InvoiceFilters['dueStatus'],
+                  dueStatus: selectedValue as InvoiceFilters['dueStatus'],
                 }))
               }
             />

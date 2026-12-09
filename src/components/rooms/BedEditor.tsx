@@ -11,7 +11,7 @@ export function BedEditor({bed,onSaved}:{bed:Bed;onSaved:()=>void}) {
     <TextInput label="Bed number" name="bedNumber" value={number} maxLength={16} onChange={e=>setNumber(e.target.value)} required/>
     <TextInput label="Bed label" name="bedLabel" value={label} maxLength={80} onChange={e=>setLabel(e.target.value)} required/>
     <TextInput label="Bed rent" name="bedRent" type="number" min={1} step="0.01" value={rent} onChange={e=>setRent(Number(e.target.value))} required/>
-    <Select label="Bed status" name="bedStatus" value={status} onChange={e=>setStatus(e.target.value as Bed['status'])} options={['AVAILABLE','RESERVED','MAINTENANCE','BLOCKED'].map(value=>({value,label:value}))}/>
+    <Select label="Bed status" name="bedStatus" value={status} onChange={selectedValue=>setStatus(selectedValue as Bed['status'])} options={['AVAILABLE','RESERVED','MAINTENANCE','BLOCKED'].map(value=>({value,label:value}))}/>
     {error&&<p role="alert">{error}</p>}<Button type="submit" disabled={busy}>{busy?'Saving…':'Save Bed'}</Button>
   </form></Modal></>;
 }

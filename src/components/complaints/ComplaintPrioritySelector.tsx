@@ -27,7 +27,7 @@ export function ComplaintPrioritySelector({
         value: priority,
         label: COMPLAINT_PRIORITY_LABELS[priority],
       }))}
-      onChange={(event) => onChange(event.target.value as ComplaintPriority)}
+      onChange={(selectedValue) => onChange(selectedValue as ComplaintPriority)}
     />
   );
 }

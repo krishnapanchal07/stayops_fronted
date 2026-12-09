@@ -120,8 +120,8 @@ export function MaintenanceTaskListPage() {
                   label: MAINTENANCE_STATUS_LABELS[value],
                 })),
               ]}
-              onChange={(event) =>
-                setFilters((current) => ({ ...current, status: event.target.value as MaintenanceFilters['status'] }))
+              onChange={(selectedValue) =>
+                setFilters((current) => ({ ...current, status: selectedValue as MaintenanceFilters['status'] }))
               }
             />
             <Select
@@ -135,8 +135,8 @@ export function MaintenanceTaskListPage() {
                   label: COMPLAINT_PRIORITY_LABELS[value],
                 })),
               ]}
-              onChange={(event) =>
-                setFilters((current) => ({ ...current, priority: event.target.value as MaintenanceFilters['priority'] }))
+              onChange={(selectedValue) =>
+                setFilters((current) => ({ ...current, priority: selectedValue as MaintenanceFilters['priority'] }))
               }
             />
             <Select
@@ -147,7 +147,7 @@ export function MaintenanceTaskListPage() {
                 { value: '', label: 'All properties' },
                 ...(properties ?? []).map((property) => ({ value: property.id, label: property.name })),
               ]}
-              onChange={(event) => setFilters((current) => ({ ...current, propertyId: event.target.value }))}
+              onChange={(selectedValue) => setFilters((current) => ({ ...current, propertyId: selectedValue }))}
             />
             <DateInput
               label="From"

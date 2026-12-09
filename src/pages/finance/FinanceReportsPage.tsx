@@ -101,7 +101,7 @@ export function ReportsPage() {
             label="Report type"
             value={filters.type}
             options={availableTypes.map((value) => ({ value, label: REPORT_TYPE_LABELS[value] }))}
-            onChange={(event) => setFilters(emptyReportFilters(event.target.value as ReportType))}
+            onChange={(selectedValue) => setFilters(emptyReportFilters(selectedValue as ReportType))}
           />
           <Select
             name="property"
@@ -111,7 +111,7 @@ export function ReportsPage() {
               { label: 'All properties', value: '' },
               ...(properties ?? []).map((property) => ({ value: property.id, label: property.name })),
             ]}
-            onChange={(event) => setFilters((current) => ({ ...current, propertyId: event.target.value }))}
+            onChange={(selectedValue) => setFilters((current) => ({ ...current, propertyId: selectedValue }))}
           />
           <DateInput
             label="From"
@@ -134,7 +134,7 @@ export function ReportsPage() {
                 { label: 'All statuses', value: '' },
                 ...Object.values(PaymentStatus).map((value) => ({ value, label: PAYMENT_STATUS_LABELS[value] })),
               ]}
-              onChange={(event) => setFilters((current) => ({ ...current, status: event.target.value }))}
+              onChange={(selectedValue) => setFilters((current) => ({ ...current, status: selectedValue }))}
             />
           ) : null}
           {showCategory ? (
@@ -149,7 +149,7 @@ export function ReportsPage() {
                   label: EXPENSE_CATEGORY_LABELS[value],
                 })),
               ]}
-              onChange={(event) => setFilters((current) => ({ ...current, category: event.target.value }))}
+              onChange={(selectedValue) => setFilters((current) => ({ ...current, category: selectedValue }))}
             />
           ) : null}
         </div>

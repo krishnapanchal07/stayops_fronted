@@ -285,10 +285,10 @@ export function PropertyListPage() {
                     label: PROPERTY_STATUS_LABELS[value],
                   })),
                 ]}
-                onChange={(event) =>
+                onChange={(selectedValue) =>
                   setFilters((current) => ({
                     ...current,
-                    status: event.target.value as PropertyFilters['status'],
+                    status: selectedValue as PropertyFilters['status'],
                   }))
                 }
               />
@@ -302,10 +302,10 @@ export function PropertyListPage() {
                     label: PROPERTY_TYPE_LABELS[value],
                   })),
                 ]}
-                onChange={(event) =>
+                onChange={(selectedValue) =>
                   setFilters((current) => ({
                     ...current,
-                    type: event.target.value as PropertyFilters['type'],
+                    type: selectedValue as PropertyFilters['type'],
                   }))
                 }
               />
@@ -316,7 +316,7 @@ export function PropertyListPage() {
                   { label: 'All cities', value: '' },
                   ...cities.map((city) => ({ value: city, label: city })),
                 ]}
-                onChange={(event) => {setPage(1);setFilters((current) => ({ ...current, city: event.target.value }));}}
+                onChange={(selectedValue) => {setPage(1);setFilters((current) => ({ ...current, city: selectedValue }));}}
               />
               <Button
                 variant="filter"

@@ -160,7 +160,7 @@ export function InquiryListPage() {
                 { value: '', label: 'All properties' },
                 ...(properties ?? []).map((property) => ({ value: property.id, label: property.name })),
               ]}
-              onChange={(event) => setFilters((current) => ({ ...current, propertyId: event.target.value }))}
+              onChange={(selectedValue) => setFilters((current) => ({ ...current, propertyId: selectedValue }))}
             />
             <Select
               label="Status"
@@ -170,16 +170,16 @@ export function InquiryListPage() {
                 { value: '', label: 'All statuses' },
                 ...Object.values(InquiryStatus).map((value) => ({ value, label: INQUIRY_STATUS_LABELS[value] })),
               ]}
-              onChange={(event) =>
-                setFilters((current) => ({ ...current, status: event.target.value as InquiryFilters['status'] }))
+              onChange={(selectedValue) =>
+                setFilters((current) => ({ ...current, status: selectedValue as InquiryFilters['status'] }))
               }
             />
             <Select label="Applicant type" name="applicantType" value={filters.applicantType ?? ''}
               options={[{ value: '', label: 'All applicant types' }, ...Object.entries(APPLICANT_LABELS).map(([value, label]) => ({ value, label }))]}
-              onChange={(event) => setFilters((current) => ({ ...current, applicantType: event.target.value }))} />
+              onChange={(selectedValue) => setFilters((current) => ({ ...current, applicantType: selectedValue }))} />
             <Select label="Preferred location" name="preferredCity" value={filters.preferredCity ?? ''}
               options={[{ value: '', label: 'All locations' }, ...(locations ?? []).map((name) => ({ value: name, label: name }))]}
-              onChange={(event) => setFilters((current) => ({ ...current, preferredCity: event.target.value }))} />
+              onChange={(selectedValue) => setFilters((current) => ({ ...current, preferredCity: selectedValue }))} />
             <SearchInput aria-label="Search inquiries" placeholder="Search name, email or phone" value={table.search}
               onChange={(event) => table.setSearch(event.target.value)} />
           </div>

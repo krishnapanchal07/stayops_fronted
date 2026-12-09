@@ -1,3 +1,4 @@
+import { Chip } from '@mantine/core';
 import {
   Bath,
   Wind,
@@ -100,32 +101,34 @@ export function DiscoveryAmenityChips({
             {group.options.map(({ label, value, icon: Icon }) => {
               const checked = selected.includes(value);
               return (
-                <label
+                <Chip
                   key={value}
-                  className={`relative flex min-h-24 cursor-pointer flex-col items-start justify-center gap-2 rounded-xl border p-3 text-xs transition-colors ${checked ? 'border-primary bg-primary-soft text-primary-dark' : 'border-border hover:border-primary/50 hover:bg-primary-soft/40'}`}
+                  unstyled
+                  icon={null}
+                  checked={checked}
+                  onChange={(nextChecked) =>
+                    onChange(
+                      nextChecked ? [...selected, value] : selected.filter((item) => item !== value),
+                    )
+                  }
+                  classNames={{
+                    input: 'peer sr-only',
+                    label: `relative flex min-h-24 h-full cursor-pointer items-center rounded-xl border p-3 text-xs transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${checked ? 'border-primary bg-primary-soft text-primary-dark' : 'border-border hover:border-primary/50 hover:bg-primary-soft/40'}`,
+                  }}
                 >
-                  <input
-                    type="checkbox"
-                    className="peer sr-only"
-                    checked={checked}
-                    onChange={() =>
-                      onChange(
-                        checked ? selected.filter((item) => item !== value) : [...selected, value],
-                      )
-                    }
-                  />
-                  <span className="absolute inset-0 rounded-xl peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary" />
-                  <Icon
-                    aria-hidden="true"
-                    size={23}
-                    strokeWidth={1.5}
-                    className="text-primary"
-                  />
-                  <span>{label}</span>
-                  {checked && (
-                    <Check size={14} className="absolute top-3 right-3" aria-hidden="true" />
-                  )}
-                </label>
+                  <span className="flex flex-col items-start gap-2">
+                    <Icon
+                      aria-hidden="true"
+                      size={23}
+                      strokeWidth={1.5}
+                      className="text-primary"
+                    />
+                    <span>{label}</span>
+                    {checked && (
+                      <Check size={14} className="absolute top-3 right-3" aria-hidden="true" />
+                    )}
+                  </span>
+                </Chip>
               );
             })}
           </div>

@@ -1,64 +1,111 @@
 import { fieldBorderClass, fieldControlClass } from '@/components/forms/fieldStyles';
-import { FormField } from '@/components/forms/FormField';
 import type { SelectOption } from '@/types/ui';
 import { cn } from '@/utils/cn';
+import { Select as MantineSelect } from '@mantine/core';
 import { ChevronDown } from 'lucide-react';
-import type { SelectHTMLAttributes } from 'react';
+import { useRef, useState } from 'react';
 
-interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectProps {
   label?: string;
+  'aria-label'?: string;
+  name?: string;
   error?: string;
   helperText?: string;
   options: SelectOption[];
   placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  className?: string;
+  rootClassName?: string;
+  value: string;
+  onChange: (value: string) => void;
 }
 
 export function Select({
   label,
+  'aria-label': ariaLabel,
+  name,
   error,
   helperText,
   options,
   placeholder,
-  id,
   required,
+  disabled,
   className,
-  ...props
+  rootClassName,
+  value,
+  onChange,
 }: SelectProps) {
-  const selectId = id ?? props.name;
+  const control = useRef<HTMLInputElement>(null);
+  const [invalid, setInvalid] = useState(false);
+  const uniqueOptions = new Map<string, SelectOption>();
+  if (placeholder) uniqueOptions.set('', { value: '', label: placeholder, disabled: true });
+  for (const option of options) {
+    if (!uniqueOptions.has(option.value)) uniqueOptions.set(option.value, option);
+  }
+  const selected = uniqueOptions.has(value) ? value : null;
+  const validationError = error || (invalid && !selected && !disabled ? 'Select an option.' : undefined);
 
   return (
-    <FormField
-      label={label}
-      htmlFor={selectId}
-      error={error}
-      helperText={helperText}
-      required={required}
-    >
-      <div className="relative">
-        <select
-          id={selectId}
-          required={required}
-          className={cn(
-            fieldControlClass,
-            fieldBorderClass(error),
-            'appearance-none pr-10',
-            className,
-          )}
-          {...props}
-        >
-          {placeholder ? (
-            <option value="" disabled>
-              {placeholder}
-            </option>
-          ) : null}
-          {options.map((option) => (
-            <option key={option.value} value={option.value} disabled={option.disabled}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-muted" />
-      </div>
-    </FormField>
+    <div className={cn('relative min-w-0', rootClassName)}>
+      <MantineSelect
+        ref={control}
+        id={name}
+        name={name}
+        label={label}
+        aria-label={ariaLabel ?? (label ? undefined : options[0]?.label)}
+        aria-required={required}
+        withAsterisk={required}
+        disabled={disabled}
+        description={validationError ? undefined : helperText}
+        error={validationError}
+        errorProps={{ role: 'alert' }}
+        inputWrapperOrder={['label', 'input', 'description', 'error']}
+        placeholder={placeholder ?? uniqueOptions.get('')?.label ?? 'Select an option'}
+        data={[...uniqueOptions.values()]}
+        value={selected}
+        onChange={(next) => {
+          setInvalid(false);
+          onChange(next ?? '');
+        }}
+        allowDeselect={false}
+        maxDropdownHeight={232}
+        nothingFoundMessage="No options available"
+        comboboxProps={{ zIndex: 55, withinPortal: true, offset: 6 }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && event.currentTarget.hasAttribute('data-expanded')) {
+            event.stopPropagation();
+          }
+        }}
+        rightSection={<ChevronDown aria-hidden="true" className="h-4 w-4 text-muted" />}
+        rightSectionWidth={40}
+        classNames={{
+          input: cn(fieldControlClass, fieldBorderClass(validationError), 'cursor-pointer pr-10', className),
+          label: 'typo-label mb-1.5',
+          description: 'typo-helper mt-1.5',
+          error: 'typo-error mt-1.5',
+          dropdown: 'rounded-xl border-border bg-surface text-text shadow-lg',
+          option: 'stayops-select-option cursor-pointer',
+        }}
+        styles={{ option: { borderRadius: 4 } }}
+      />
+      {required && (
+        // Mantine's readonly trigger cannot participate in HTML constraint validation.
+        <input
+          aria-hidden="true"
+          tabIndex={-1}
+          className="sr-only"
+          required
+          disabled={disabled}
+          value={selected ?? ''}
+          onChange={() => {}}
+          onInvalid={(event) => {
+            event.preventDefault();
+            setInvalid(true);
+            control.current?.focus();
+          }}
+        />
+      )}
+    </div>
   );
 }

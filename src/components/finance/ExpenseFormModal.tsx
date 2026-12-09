@@ -82,8 +82,8 @@ export function ExpenseFormModal({
             { value: '', label: 'Select property' },
             ...properties.map((property) => ({ value: property.id, label: property.name })),
           ]}
-          onChange={(event) =>
-            setValues((current) => ({ ...current, propertyId: event.target.value }))
+          onChange={(selectedValue) =>
+            setValues((current) => ({ ...current, propertyId: selectedValue }))
           }
         />
         <Select
@@ -96,10 +96,10 @@ export function ExpenseFormModal({
             value: category,
             label: EXPENSE_CATEGORY_LABELS[category],
           }))}
-          onChange={(event) =>
+          onChange={(selectedValue) =>
             setValues((current) => ({
               ...current,
-              category: event.target.value as ExpenseCategory,
+              category: selectedValue as ExpenseCategory,
             }))
           }
         />
@@ -152,10 +152,10 @@ export function ExpenseFormModal({
               value: method,
               label: PAYMENT_METHOD_LABELS[method],
             }))}
-            onChange={(event) =>
+            onChange={(selectedValue) =>
               setValues((current) => ({
                 ...current,
-                paymentMethod: event.target.value as PaymentMethod,
+                paymentMethod: selectedValue as PaymentMethod,
               }))
             }
           />
@@ -167,8 +167,8 @@ export function ExpenseFormModal({
               value: status,
               label: EXPENSE_STATUS_LABELS[status],
             }))}
-            onChange={(event) =>
-              setValues((current) => ({ ...current, status: event.target.value as ExpenseStatus }))
+            onChange={(selectedValue) =>
+              setValues((current) => ({ ...current, status: selectedValue as ExpenseStatus }))
             }
           />
         </div>

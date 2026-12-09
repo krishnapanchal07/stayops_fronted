@@ -247,10 +247,10 @@ export function PaymentListPage() {
                   label: property.name,
                 })),
               ]}
-              onChange={(event) =>
+              onChange={(selectedValue) =>
                 setFilters((current) => ({
                   ...current,
-                  propertyId: event.target.value,
+                  propertyId: selectedValue,
                   tenantId: '',
                 }))
               }
@@ -267,8 +267,8 @@ export function PaymentListPage() {
                   )
                   .map((tenant) => ({ value: tenant.id, label: tenant.fullName })),
               ]}
-              onChange={(event) =>
-                setFilters((current) => ({ ...current, tenantId: event.target.value }))
+              onChange={(selectedValue) =>
+                setFilters((current) => ({ ...current, tenantId: selectedValue }))
               }
             />
             <Select
@@ -280,7 +280,7 @@ export function PaymentListPage() {
                 { value: 'MANUAL', label: 'Manual' },
                 { value: 'RAZORPAY_TEST', label: 'Razorpay Test Mode' },
               ]}
-              onChange={(event) => setFilters((current) => ({ ...current, source: event.target.value as PaymentFilters['source'] }))}
+              onChange={(selectedValue) => setFilters((current) => ({ ...current, source: selectedValue as PaymentFilters['source'] }))}
             />
             <Select
               label="Status"
@@ -293,10 +293,10 @@ export function PaymentListPage() {
                   label: PAYMENT_STATUS_LABELS[value],
                 })),
               ]}
-              onChange={(event) =>
+              onChange={(selectedValue) =>
                 setFilters((current) => ({
                   ...current,
-                  status: event.target.value as PaymentFilters['status'],
+                  status: selectedValue as PaymentFilters['status'],
                 }))
               }
             />
@@ -311,10 +311,10 @@ export function PaymentListPage() {
                   label: PAYMENT_METHOD_LABELS[value],
                 })),
               ]}
-              onChange={(event) =>
+              onChange={(selectedValue) =>
                 setFilters((current) => ({
                   ...current,
-                  method: event.target.value as PaymentFilters['method'],
+                  method: selectedValue as PaymentFilters['method'],
                 }))
               }
             />

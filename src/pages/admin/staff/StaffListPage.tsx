@@ -240,7 +240,7 @@ export function StaffListPage() {
                   { label: 'All roles', value: '' },
                   ...Object.values(StaffRole).map((value) => ({ value, label: STAFF_ROLE_LABELS[value] })),
                 ]}
-                onChange={(event) => setFilters((current) => ({ ...current, role: event.target.value as StaffFilters['role'] }))}
+                onChange={(selectedValue) => setFilters((current) => ({ ...current, role: selectedValue as StaffFilters['role'] }))}
               />
               <Select
                 name="departmentFilter"
@@ -252,8 +252,8 @@ export function StaffListPage() {
                     label: STAFF_DEPARTMENT_LABELS[value],
                   })),
                 ]}
-                onChange={(event) =>
-                  setFilters((current) => ({ ...current, department: event.target.value as StaffFilters['department'] }))
+                onChange={(selectedValue) =>
+                  setFilters((current) => ({ ...current, department: selectedValue as StaffFilters['department'] }))
                 }
               />
               <Select
@@ -263,7 +263,7 @@ export function StaffListPage() {
                   { label: 'All properties', value: '' },
                   ...(properties ?? []).map((property) => ({ value: property.id, label: property.name })),
                 ]}
-                onChange={(event) => setFilters((current) => ({ ...current, propertyId: event.target.value }))}
+                onChange={(selectedValue) => setFilters((current) => ({ ...current, propertyId: selectedValue }))}
               />
               <Select
                 name="statusFilter"
@@ -272,8 +272,8 @@ export function StaffListPage() {
                   { label: 'All statuses', value: '' },
                   ...Object.values(StaffStatus).map((value) => ({ value, label: STAFF_STATUS_LABELS[value] })),
                 ]}
-                onChange={(event) =>
-                  setFilters((current) => ({ ...current, status: event.target.value as StaffFilters['status'] }))
+                onChange={(selectedValue) =>
+                  setFilters((current) => ({ ...current, status: selectedValue as StaffFilters['status'] }))
                 }
               />
             </div>

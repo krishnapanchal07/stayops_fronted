@@ -117,10 +117,10 @@ export function RoomForm({
             { value: '', label: 'Select property' },
             ...properties.filter(p=>p.status==='ACTIVE'||p.id===values.propertyId).map((property) => ({ value: property.id, label: property.name })),
           ]}
-          onChange={(event) =>
+          onChange={(selectedValue) =>
             setValues((current) => ({
               ...current,
-              propertyId: event.target.value,
+              propertyId: selectedValue,
               buildingId: '',
               floorId: '',
             }))
@@ -134,8 +134,8 @@ export function RoomForm({
           disabled={mode==='edit' || !values.propertyId || buildingState.status!=='success' || submitting}
           value={values.buildingId}
           options={[{ value: '', label: buildingState.status==='loading'?'Loading buildings…':buildingOptions.length?'Select building':'No active buildings' }, ...buildingOptions]}
-          onChange={(event) =>
-            setValues((current) => ({ ...current, buildingId: event.target.value, floorId: '' }))
+          onChange={(selectedValue) =>
+            setValues((current) => ({ ...current, buildingId: selectedValue, floorId: '' }))
           }
           error={errors.buildingId}
           required
@@ -149,7 +149,7 @@ export function RoomForm({
           disabled={mode==='edit' || !values.buildingId || floorState.status!=='success' || submitting}
           value={values.floorId}
           options={[{ value: '', label: floorState.status==='loading'?'Loading floors…':floorOptions.length?'Select floor':'No active floors' }, ...floorOptions]}
-          onChange={(event) => update('floorId', event.target.value)}
+          onChange={(selectedValue) => update('floorId', selectedValue)}
           error={errors.floorId}
           required
         />
@@ -169,14 +169,14 @@ export function RoomForm({
           name="roomType"
           value={values.roomType}
           options={typeOptions}
-          onChange={(event) => update('roomType', event.target.value as RoomFormValues['roomType'])}
+          onChange={(selectedValue) => update('roomType', selectedValue as RoomFormValues['roomType'])}
         />
         <Select
           label="Sharing Type"
           name="sharingType"
           value={values.sharingType}
           options={sharingOptions}
-          onChange={(event) => handleSharingChange(event.target.value as RoomFormValues['sharingType'])}
+          onChange={(selectedValue) => handleSharingChange(selectedValue as RoomFormValues['sharingType'])}
           error={errors.sharingType}
           required
         />
@@ -221,7 +221,7 @@ export function RoomForm({
         name="status"
         value={values.status}
         options={statusOptions}
-        onChange={(event) => update('status', event.target.value as RoomFormValues['status'])}
+        onChange={(selectedValue) => update('status', selectedValue as RoomFormValues['status'])}
       />
 
       <Textarea

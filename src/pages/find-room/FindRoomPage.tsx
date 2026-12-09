@@ -62,7 +62,7 @@ export function FindRoomPage() {
             { value: '', label: 'All' },
             ...(properties ?? []).map((property) => ({ value: property.id, label: property.name })),
           ]}
-          onChange={(event) => setDraft((current) => ({ ...current, propertyId: event.target.value }))}
+          onChange={(selectedValue) => setDraft((current) => ({ ...current, propertyId: selectedValue }))}
         />
         <Select
           label="Room Type"
@@ -72,8 +72,8 @@ export function FindRoomPage() {
             { value: '', label: 'All' },
             ...Object.values(RoomType).map((value) => ({ value, label: ROOM_TYPE_LABELS[value] })),
           ]}
-          onChange={(event) =>
-            setDraft((current) => ({ ...current, roomType: event.target.value as FindRoomFilters['roomType'] }))
+          onChange={(selectedValue) =>
+            setDraft((current) => ({ ...current, roomType: selectedValue as FindRoomFilters['roomType'] }))
           }
         />
         <Select
@@ -84,8 +84,8 @@ export function FindRoomPage() {
             { value: '', label: 'All' },
             ...Object.values(SharingType).map((value) => ({ value, label: SHARING_TYPE_LABELS[value] })),
           ]}
-          onChange={(event) =>
-            setDraft((current) => ({ ...current, sharingType: event.target.value as FindRoomFilters['sharingType'] }))
+          onChange={(selectedValue) =>
+            setDraft((current) => ({ ...current, sharingType: selectedValue as FindRoomFilters['sharingType'] }))
           }
         />
         <Select
@@ -96,8 +96,8 @@ export function FindRoomPage() {
             { value: '', label: 'All' },
             ...Object.values(RentRange).map((value) => ({ value, label: RENT_RANGE_LABELS[value] })),
           ]}
-          onChange={(event) =>
-            setDraft((current) => ({ ...current, rentRange: event.target.value as FindRoomFilters['rentRange'] }))
+          onChange={(selectedValue) =>
+            setDraft((current) => ({ ...current, rentRange: selectedValue as FindRoomFilters['rentRange'] }))
           }
         />
         <div className="flex items-end">

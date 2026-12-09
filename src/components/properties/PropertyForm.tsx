@@ -101,7 +101,7 @@ export function PropertyForm({
           name="type"
           value={values.type}
           options={typeOptions}
-          onChange={(event) => update('type', event.target.value as PropertyFormValues['type'])}
+          onChange={(selectedValue) => update('type', selectedValue as PropertyFormValues['type'])}
           error={errors.type}
           required
         />
@@ -167,7 +167,7 @@ export function PropertyForm({
         />
       </div>
 
-      <Select label="Owner" name="ownerUserId" value={values.ownerUserId ?? ''} options={[{label:'Unassigned (Super Admin managed)',value:''},...(owners ?? []).map(o => ({label:o.name,value:o.id}))]} onChange={event => update('ownerUserId',event.target.value || null)} />
+      <Select label="Owner" name="ownerUserId" value={values.ownerUserId ?? ''} options={[{label:'Unassigned (Super Admin managed)',value:''},...(owners ?? []).map(o => ({label:o.name,value:o.id}))]} onChange={selectedValue => update('ownerUserId',selectedValue || null)} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextInput label="Latitude (optional)" name="latitude" error={errors.latitude} type="number" step="any" value={values.latitude ?? ''} onChange={event => update('latitude',event.target.value === '' ? null : Number(event.target.value))} />
         <TextInput label="Longitude (optional)" name="longitude" error={errors.longitude} type="number" step="any" value={values.longitude ?? ''} onChange={event => update('longitude',event.target.value === '' ? null : Number(event.target.value))} />
@@ -181,8 +181,8 @@ export function PropertyForm({
           { value: '', label: 'Not specified' },
           ...Object.entries(PROPERTY_GENDER_LABELS).map(([value, label]) => ({ value, label })),
         ]}
-        onChange={(event) =>
-          update('genderPolicy', (event.target.value || null) as PropertyFormValues['genderPolicy'])
+        onChange={(selectedValue) =>
+          update('genderPolicy', (selectedValue || null) as PropertyFormValues['genderPolicy'])
         }
       />
       <Checkbox label="Publish in public discovery" name="isPublic" checked={values.isPublic ?? false} onChange={event => update('isPublic',event.target.checked)} />
@@ -192,7 +192,7 @@ export function PropertyForm({
         name="status"
         value={values.status}
         options={statusOptions}
-        onChange={(event) => update('status', event.target.value as PropertyFormValues['status'])}
+        onChange={(selectedValue) => update('status', selectedValue as PropertyFormValues['status'])}
       />
 
       <Textarea

@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/common/Avatar';
 import { useToast } from '@/hooks/useToast';
 import { createTenantProfilePreview, revokeTenantProfilePreview, validateTenantProfileImage } from '@/utils/tenantImages';
+import { FileButton } from '@mantine/core';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { useRef } from 'react';
 
@@ -14,37 +15,45 @@ interface TenantProfileImageFieldProps {
 
 export function TenantProfileImageField({ name, value, onChange, disabled = false }: TenantProfileImageFieldProps) {
   const toast = useToast();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const resetFileInput = useRef<() => void>(null);
 
-  const handleFile = (fileList: FileList | null) => {
-    const file = fileList?.[0];
+  const handleFile = (file: File | null) => {
+    resetFileInput.current?.();
     if (!file) return;
     const error = validateTenantProfileImage(file);
     if (error) {
       toast('error', 'Unable to use this image.', error);
-      if (inputRef.current) inputRef.current.value = '';
       return;
     }
     revokeTenantProfilePreview(value);
     onChange(createTenantProfilePreview(file));
     toast('success', 'Profile image added.');
-    if (inputRef.current) inputRef.current.value = '';
   };
 
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Avatar src={value || undefined} name={name || 'Tenant'} size="lg" />
       <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          leftIcon={<ImagePlus className="h-4 w-4" />}
-          onClick={() => inputRef.current?.click()}
+        <FileButton
+          resetRef={resetFileInput}
+          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
           disabled={disabled}
+          inputProps={{ disabled }}
+          onChange={handleFile}
         >
-          Add Photo
-        </Button>
+          {(triggerProps) => (
+            <Button
+              {...triggerProps}
+              type="button"
+              size="sm"
+              variant="outline"
+              leftIcon={<ImagePlus className="h-4 w-4" />}
+              disabled={disabled}
+            >
+              Add Photo
+            </Button>
+          )}
+        </FileButton>
         {value ? (
           <Button
             type="button"
@@ -61,14 +70,6 @@ export function TenantProfileImageField({ name, value, onChange, disabled = fals
           </Button>
         ) : null}
       </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-        className="sr-only"
-        aria-label="Add tenant profile photo"
-        onChange={(event) => handleFile(event.target.files)}
-      />
     </div>
   );
 }

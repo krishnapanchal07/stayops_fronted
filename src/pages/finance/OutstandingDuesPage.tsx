@@ -206,7 +206,7 @@ export function OutstandingDuesPage() {
                   label: property.name,
                 })),
               ]}
-              onChange={(event) => setPropertyId(event.target.value)}
+              onChange={(selectedValue) => setPropertyId(selectedValue)}
             />
             <Select
               label="Status"
@@ -221,7 +221,7 @@ export function OutstandingDuesPage() {
                 },
                 { value: InvoiceStatus.OVERDUE, label: INVOICE_STATUS_LABELS.OVERDUE },
               ]}
-              onChange={(event) => setStatusFilter(event.target.value)}
+              onChange={(selectedValue) => setStatusFilter(selectedValue)}
             />
           </div>
 

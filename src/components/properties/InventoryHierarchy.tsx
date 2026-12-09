@@ -41,7 +41,7 @@ export function InventoryHierarchy({propertyId,buildings,onSaved,buildingId}:{pr
         <TextInput label="Name" name="name" value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={100}/>
         {target?.kind==='building'?<TextInput label="Building code" name="code" value={code} onChange={e=>setCode(e.target.value)} required maxLength={100}/>:<TextInput label="Floor number" name="floorNumber" type="number" min={-10} max={200} value={number} onChange={e=>setNumber(Number(e.target.value))} required/>}
         <TextInput label="Description" name="description" value={description} maxLength={1000} onChange={e=>setDescription(e.target.value)}/>
-        <Select label="Status" name="status" value={status} onChange={e=>setStatus(e.target.value)} options={['ACTIVE','INACTIVE','ARCHIVED'].map(value=>({value,label:value}))}/>
+        <Select label="Status" name="status" value={status} onChange={selectedValue=>setStatus(selectedValue)} options={['ACTIVE','INACTIVE','ARCHIVED'].map(value=>({value,label:value}))}/>
         {error&&<p role="alert" className="text-error">{error}</p>}<Button type="submit" disabled={busy}>{busy?'Saving…':'Save'}</Button>
       </fieldset></form>
     </Modal>

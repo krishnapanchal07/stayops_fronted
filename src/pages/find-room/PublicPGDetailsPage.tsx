@@ -1,4 +1,5 @@
 import { PropertyGallery } from '@/components/properties/PropertyGallery';
+import { Select } from '@/components/forms/Select';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, BedDouble, Check, ChevronRight, MapPin } from 'lucide-react';
@@ -57,20 +58,17 @@ function AvailableRoom({ room }: { room: DiscoveryRoom }) {
           ))}
         </div>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-          <label className="min-w-40 text-xs font-medium">
-            Available bed
-            <select
-              value={bed.bedId}
-              onChange={(event) => setSelectedBedId(event.target.value)}
-              className="mt-1.5 block min-h-11 w-full rounded-lg border border-border bg-background px-3 text-xs"
-            >
-              {room.beds.map((item) => (
-                <option value={item.bedId} key={item.bedId}>
-                  Bed {item.bedNumber} · {formatINR(item.monthlyRent)}/month
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label="Available bed"
+            value={bed.bedId}
+            onChange={setSelectedBedId}
+            rootClassName="min-w-40"
+            className="rounded-lg bg-background text-xs"
+            options={room.beds.map((item) => ({
+              value: item.bedId,
+              label: `Bed ${item.bedNumber} · ${formatINR(item.monthlyRent)}/month`,
+            }))}
+          />
           <Link
             to={publicFindRoomDetailPath(room.roomId, bed.bedId)}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-dark"

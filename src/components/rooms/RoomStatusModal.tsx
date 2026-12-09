@@ -61,7 +61,7 @@ export function RoomStatusModal({ open, room, submitting = false, onClose, onSub
           name="roomStatus"
           value={status}
           options={options}
-          onChange={(event) => setStatus(event.target.value as Room['status'])}
+          onChange={(selectedValue) => setStatus(selectedValue as Room['status'])}
         />
         {error ? <p className="text-sm text-danger">{error}</p> : null}
       </div>

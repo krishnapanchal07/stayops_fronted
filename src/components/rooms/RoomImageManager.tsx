@@ -12,6 +12,7 @@ import {
   sortRoomImages,
 } from '@/utils/roomImages';
 import { ChevronLeft, ChevronRight, ImagePlus, Trash2 } from 'lucide-react';
+import { FileButton } from '@mantine/core';
 import { useEffect, useRef } from 'react';
 
 interface RoomImageManagerProps {
@@ -29,15 +30,16 @@ const toneClass: Record<NonNullable<RoomImage['tone']>, string> = {
 
 export function RoomImageManager({ images, onChange, disabled = false }: RoomImageManagerProps) {
   const toast = useToast();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const resetFileInput = useRef<() => void>(null);
   const ordered = sortRoomImages(images);
   const previews = useRef<RoomImage[]>([]);
   useEffect(() => { previews.current = images; }, [images]);
   useEffect(() => () => { previews.current.forEach(i => { if(i.url.startsWith('blob:')) URL.revokeObjectURL(i.url); }); }, []);
 
-  const handleFiles = (fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return;
-    const result = addRoomImages(images, fileList);
+  const handleFiles = (files: File[]) => {
+    resetFileInput.current?.();
+    if (files.length === 0) return;
+    const result = addRoomImages(images, files);
     if (result.errors.length > 0) {
       toast('error', 'Some images could not be added.', result.errors.join(' '));
     }
@@ -48,9 +50,6 @@ export function RoomImageManager({ images, onChange, disabled = false }: RoomIma
         result.added === 1 ? 'Image added.' : `${result.added} images added.`,
       );
     }
-    if (inputRef.current) {
-      inputRef.current.value = '';
-    }
   };
 
   return (
@@ -58,25 +57,27 @@ export function RoomImageManager({ images, onChange, disabled = false }: RoomIma
       <legend className="typo-label mb-3">Room Images</legend>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="typo-helper">JPG, PNG, or WEBP. Strictly below 4 MiB each. Maximum 12 images. Images are optional.</p>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          leftIcon={<ImagePlus className="h-4 w-4" />}
-          onClick={() => inputRef.current?.click()}
-          disabled={disabled}
-        >
-          Add Images
-        </Button>
-        <input
-          ref={inputRef}
-          type="file"
+        <FileButton
+          resetRef={resetFileInput}
           accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
           multiple
-          className="sr-only"
-          aria-label="Add room images"
-          onChange={(event) => handleFiles(event.target.files)}
-        />
+          disabled={disabled}
+          inputProps={{ disabled }}
+          onChange={handleFiles}
+        >
+          {(triggerProps) => (
+            <Button
+              {...triggerProps}
+              type="button"
+              size="sm"
+              variant="outline"
+              leftIcon={<ImagePlus className="h-4 w-4" />}
+              disabled={disabled}
+            >
+              Add Images
+            </Button>
+          )}
+        </FileButton>
       </div>
 
       {ordered.length === 0 ? (

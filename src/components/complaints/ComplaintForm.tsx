@@ -54,7 +54,7 @@ export function ComplaintForm({
           value: category,
           label: COMPLAINT_CATEGORY_LABELS[category],
         }))}
-        onChange={(event) => onChange({ ...values, category: event.target.value as ComplaintCategory })}
+        onChange={(selectedValue) => onChange({ ...values, category: selectedValue as ComplaintCategory })}
       />
       <TextInput
         label="Title"

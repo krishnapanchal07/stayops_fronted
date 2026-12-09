@@ -134,8 +134,8 @@ export function StaffForm({
             { label: 'Select role', value: '' },
             ...Object.values(StaffRole).map((value) => ({ value, label: STAFF_ROLE_LABELS[value] })),
           ]}
-          onChange={(event) => {
-            const role = event.target.value as StaffFormValues['role'];
+          onChange={(selectedValue) => {
+            const role = selectedValue as StaffFormValues['role'];
             patch({
               role,
               department: role ? STAFF_DEPARTMENT_BY_ROLE[role] : values.department,
@@ -152,7 +152,7 @@ export function StaffForm({
             { label: 'Select department', value: '' },
             ...Object.values(StaffDepartment).map((value) => ({ value, label: STAFF_DEPARTMENT_LABELS[value] })),
           ]}
-          onChange={(event) => patch({ department: event.target.value as StaffFormValues['department'] })}
+          onChange={(selectedValue) => patch({ department: selectedValue as StaffFormValues['department'] })}
         />
         <TextInput
           label="Designation"
@@ -178,7 +178,7 @@ export function StaffForm({
           value={values.status}
           error={errors.status}
           options={Object.values(StaffStatus).map((value) => ({ value, label: STAFF_STATUS_LABELS[value] }))}
-          onChange={(event) => patch({ status: event.target.value as StaffStatus })}
+          onChange={(selectedValue) => patch({ status: selectedValue as StaffStatus })}
         />
       </div>
 

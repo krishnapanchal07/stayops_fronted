@@ -52,7 +52,7 @@ export function ChangeComplaintStatusModal({
           name="status"
           value={status}
           options={options.map((value) => ({ value, label: COMPLAINT_STATUS_LABELS[value] }))}
-          onChange={(event) => setStatus(event.target.value as ComplaintStatus)}
+          onChange={(selectedValue) => setStatus(selectedValue as ComplaintStatus)}
         />
       ) : (
         <p className="typo-secondary">No further status changes are allowed from the current state.</p>

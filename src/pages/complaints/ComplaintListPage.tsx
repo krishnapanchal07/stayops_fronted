@@ -323,10 +323,10 @@ export function ComplaintListPage() {
                   { value: '', label: 'All properties' },
                   ...(properties ?? []).map((property) => ({ value: property.id, label: property.name })),
                 ]}
-                onChange={(event) =>
+                onChange={(selectedValue) =>
                   setFilters((current) => ({
                     ...current,
-                    propertyId: event.target.value,
+                    propertyId: selectedValue,
                     buildingId: '',
                     floorId: '',
                     roomId: '',
@@ -338,8 +338,8 @@ export function ComplaintListPage() {
                 name="buildingId"
                 value={filters.buildingId}
                 options={[{ value: '', label: 'All buildings' }, ...buildings]}
-                onChange={(event) =>
-                  setFilters((current) => ({ ...current, buildingId: event.target.value, floorId: '', roomId: '' }))
+                onChange={(selectedValue) =>
+                  setFilters((current) => ({ ...current, buildingId: selectedValue, floorId: '', roomId: '' }))
                 }
               />
               <Select
@@ -347,14 +347,14 @@ export function ComplaintListPage() {
                 name="floorId"
                 value={filters.floorId}
                 options={[{ value: '', label: 'All floors' }, ...floors]}
-                onChange={(event) => setFilters((current) => ({ ...current, floorId: event.target.value, roomId: '' }))}
+                onChange={(selectedValue) => setFilters((current) => ({ ...current, floorId: selectedValue, roomId: '' }))}
               />
               <Select
                 label="Room"
                 name="roomId"
                 value={filters.roomId}
                 options={[{ value: '', label: 'All rooms' }, ...roomOptions]}
-                onChange={(event) => setFilters((current) => ({ ...current, roomId: event.target.value }))}
+                onChange={(selectedValue) => setFilters((current) => ({ ...current, roomId: selectedValue }))}
               />
               <Select
                 label="Category"
@@ -367,8 +367,8 @@ export function ComplaintListPage() {
                     label: COMPLAINT_CATEGORY_LABELS[value],
                   })),
                 ]}
-                onChange={(event) =>
-                  setFilters((current) => ({ ...current, category: event.target.value as ComplaintFilters['category'] }))
+                onChange={(selectedValue) =>
+                  setFilters((current) => ({ ...current, category: selectedValue as ComplaintFilters['category'] }))
                 }
               />
               <Select
@@ -382,8 +382,8 @@ export function ComplaintListPage() {
                     label: COMPLAINT_PRIORITY_LABELS[value],
                   })),
                 ]}
-                onChange={(event) =>
-                  setFilters((current) => ({ ...current, priority: event.target.value as ComplaintFilters['priority'] }))
+                onChange={(selectedValue) =>
+                  setFilters((current) => ({ ...current, priority: selectedValue as ComplaintFilters['priority'] }))
                 }
               />
               <Select
@@ -394,8 +394,8 @@ export function ComplaintListPage() {
                   { value: '', label: 'All statuses' },
                   ...Object.values(ComplaintStatus).map((value) => ({ value, label: COMPLAINT_STATUS_LABELS[value] })),
                 ]}
-                onChange={(event) =>
-                  setFilters((current) => ({ ...current, status: event.target.value as ComplaintFilters['status'] }))
+                onChange={(selectedValue) =>
+                  setFilters((current) => ({ ...current, status: selectedValue as ComplaintFilters['status'] }))
                 }
               />
               <Select
@@ -406,7 +406,7 @@ export function ComplaintListPage() {
                   { value: '', label: 'All staff' },
                   ...(staff ?? []).map((person) => ({ value: person.id, label: person.name })),
                 ]}
-                onChange={(event) => setFilters((current) => ({ ...current, assignedTo: event.target.value }))}
+                onChange={(selectedValue) => setFilters((current) => ({ ...current, assignedTo: selectedValue }))}
               />
               <DateInput
                 label="From"
@@ -428,8 +428,8 @@ export function ComplaintListPage() {
                   { value: '', label: 'All' },
                   { value: 'yes', label: 'Overdue only' },
                 ]}
-                onChange={(event) =>
-                  setFilters((current) => ({ ...current, overdueOnly: event.target.value === 'yes' }))
+                onChange={(selectedValue) =>
+                  setFilters((current) => ({ ...current, overdueOnly: selectedValue === 'yes' }))
                 }
               />
               <SearchInput
@@ -485,22 +485,22 @@ export function ComplaintListPage() {
           <div className="mb-4 grid gap-3 sm:grid-cols-2">
             <Select label="Property" name="complaintProperty" placeholder="Select property" value={locationFilter.propertyId}
               options={(properties ?? []).map((item) => ({ value: item.id, label: item.name }))}
-              onChange={(e) => selectLocation({ propertyId: e.target.value, buildingId: '', floorId: '', roomId: '' })} />
+              onChange={(selectedValue) => selectLocation({ propertyId: selectedValue, buildingId: '', floorId: '', roomId: '' })} />
             <Select label="Building" name="complaintBuilding" value={locationFilter.buildingId} disabled={!locationFilter.propertyId}
               options={[{ value: '', label: 'Any building' }, ...formBuildings.map(([value,label]) => ({ value, label }))]}
-              onChange={(e) => selectLocation({ ...locationFilter, buildingId: e.target.value, floorId: '', roomId: '' })} />
+              onChange={(selectedValue) => selectLocation({ ...locationFilter, buildingId: selectedValue, floorId: '', roomId: '' })} />
             <Select label="Floor" name="complaintFloor" value={locationFilter.floorId} disabled={!locationFilter.buildingId}
               options={[{ value: '', label: 'Any floor' }, ...formFloors.map(([value,label]) => ({ value, label }))]}
-              onChange={(e) => selectLocation({ ...locationFilter, floorId: e.target.value, roomId: '' })} />
+              onChange={(selectedValue) => selectLocation({ ...locationFilter, floorId: selectedValue, roomId: '' })} />
             <Select label="Room filter" name="complaintRoom" value={locationFilter.roomId} disabled={!locationFilter.floorId}
               options={[{ value: '', label: 'Any room' }, ...formRooms.map((item) => ({ value: item.id, label: item.roomNumber }))]}
-              onChange={(e) => selectLocation({ ...locationFilter, roomId: e.target.value })} />
+              onChange={(selectedValue) => selectLocation({ ...locationFilter, roomId: selectedValue })} />
             <Select label="Tenant" name="complaintTenant" value={formValues.tenantId ?? ''}
               disabled={!locationFilter.propertyId || tenantOptions.status !== 'success'}
               options={[{ value: '', label: tenantOptions.status === 'loading' ? 'Loading tenants…' :
                 tenantOptions.data?.length ? 'Select an allocated tenant' : 'No allocated tenants' },
                 ...(tenantOptions.data ?? []).map((t) => ({ value: t.id, label: `${t.name} · Room ${t.roomNumber}` }))]}
-              onChange={(e) => { const found = tenantOptions.data?.find((t) => t.id === e.target.value); setFormValues((old) => ({ ...old, tenantId: found?.id, roomId: found?.roomId ?? '' })); }}
+              onChange={(selectedValue) => { const found = tenantOptions.data?.find((t) => t.id === selectedValue); setFormValues((old) => ({ ...old, tenantId: found?.id, roomId: found?.roomId ?? '' })); }}
             />
             {tenantOptions.status === 'error' ? <Button variant="outline" onClick={tenantOptions.reload}>Retry loading tenants</Button> : null}
           </div>

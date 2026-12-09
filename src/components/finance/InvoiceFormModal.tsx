@@ -109,10 +109,10 @@ export function InvoiceFormModal({
             { value: '', label: 'All authorized properties' },
             ...(properties.data ?? []).map((p) => ({ value: p.id, label: p.name })),
           ]}
-          onChange={(event) =>
+          onChange={(selectedValue) =>
             setValues((current) => ({
               ...current,
-              propertyId: event.target.value,
+              propertyId: selectedValue,
               tenantId: '',
               items: current.items.map((i) =>
                 i.type === ChargeType.RENT ? { ...i, amount: 0 } : i,
@@ -152,11 +152,11 @@ export function InvoiceFormModal({
               label: `${tenant.fullName} · ${tenant.tenantCode}`,
             })),
           ]}
-          onChange={(event) => {
-            const tenant = tenants.find((t) => t.id === event.target.value);
+          onChange={(selectedValue) => {
+            const tenant = tenants.find((t) => t.id === selectedValue);
             setValues((current) => ({
               ...current,
-              tenantId: event.target.value,
+              tenantId: selectedValue,
               items: current.items.map((i) =>
                 i.type === ChargeType.RENT ? { ...i, amount: tenant?.roomRent ?? 0 } : i,
               ),
@@ -234,7 +234,7 @@ export function InvoiceFormModal({
                 options={Object.values(ChargeType)
                   .filter((type) => type !== ChargeType.DISCOUNT)
                   .map((type) => ({ value: type, label: CHARGE_TYPE_LABELS[type] }))}
-                onChange={(event) => updateItem(index, { type: event.target.value as ChargeType })}
+                onChange={(selectedValue) => updateItem(index, { type: selectedValue as ChargeType })}
               />
               <TextInput
                 label="Description"

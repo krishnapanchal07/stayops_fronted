@@ -65,7 +65,7 @@ export function InquiryStatusModal({
             name="inquiryStatus"
             value={status}
             options={options}
-            onChange={(event) => setStatus(event.target.value as InquiryStatus)}
+            onChange={(selectedValue) => setStatus(selectedValue as InquiryStatus)}
           />
           <Textarea
             label="Note"

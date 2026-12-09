@@ -1,29 +1,23 @@
 import type { DiscoveryFilters as Filters, PublicPG } from '@/types/discovery';
-import { RENT_RANGE_LABELS, RentRange } from '@/types/inquiry';
+import { RENT_RANGE_LABELS } from '@/types/inquiry';
 import { PROPERTY_GENDER_LABELS, PROPERTY_TYPE_LABELS, PropertyType } from '@/types/property';
 import { ROOM_TYPE_LABELS, RoomType, SHARING_TYPE_LABELS, SharingType } from '@/types/room';
 import { Select } from '@/components/forms/Select';
-import { ChevronDown, Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal } from 'lucide-react';
 import { DiscoveryAmenityChips } from './DiscoveryAmenityChips';
 import { Modal } from '@/components/ui/Modal';
 import type { DiscoverySort } from '@/types/discovery';
-import { useCallback, useEffect, useMemo, useRef, useState, type SelectHTMLAttributes } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 
 export type UpdateDiscoveryFilter = <K extends keyof Filters>(key: K, value: Filters[K]) => void;
 
-function FilterPill(props: SelectHTMLAttributes<HTMLSelectElement>) {
+function FilterPill(props: ComponentProps<typeof Select>) {
   return (
-    <div className="relative min-w-0 flex-1">
-      <select
-        {...props}
-        className="min-h-11 w-full cursor-pointer appearance-none rounded-full border border-border bg-surface pr-10 pl-3 text-xs sm:pl-4 sm:text-sm forced-colors:appearance-auto"
-      />
-      <ChevronDown
-        aria-hidden="true"
-        size={16}
-        className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-text-secondary forced-colors:hidden"
-      />
-    </div>
+    <Select
+      {...props}
+      rootClassName="flex-1"
+      className="rounded-full bg-surface text-xs sm:pl-4 sm:text-sm"
+    />
   );
 }
 interface Props {
@@ -54,9 +48,9 @@ export function DiscoveryFilters({
     const controls = () =>
       Array.from(
         dialog?.querySelectorAll<HTMLElement>(
-          'button:not(:disabled), input:not(:disabled), select:not(:disabled)',
+          'button:not(:disabled), input:not(:disabled):not([type="hidden"]):not([tabindex="-1"])',
         ) ?? [],
-      );
+      ).filter((element) => element.getClientRects().length > 0);
     controls()[0]?.focus();
     const trap = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
@@ -79,7 +73,7 @@ export function DiscoveryFilters({
   const pageLocalities = useMemo(
     () =>
       [
-        ...new Set(properties.map((pg) => pg.address.split(',').at(-1)?.trim()).filter(Boolean)),
+        ...new Set(properties.map((pg) => pg.address.split(',').at(-1)?.trim() ?? '').filter(Boolean)),
       ].sort(),
     [properties],
   );
@@ -101,49 +95,30 @@ export function DiscoveryFilters({
         <FilterPill
           aria-label="Locality"
           value={filters.locality}
-          onChange={(e) => onChange('locality', e.target.value)}
-        >
-          <option value="">Locality</option>
-          {localities.map((value) => (
-            <option key={value} value={value}>
-              {value}
-            </option>
-          ))}
-        </FilterPill>
+          onChange={(value) => onChange('locality', value)}
+          options={[
+            { value: '', label: 'Locality' },
+            ...localities.map((value) => ({ value, label: value })),
+          ]}
+        />
         <FilterPill
           aria-label="Budget"
           value={filters.rentRange}
-          onChange={(e) => onChange('rentRange', e.target.value as Filters['rentRange'])}
-        >
-          <option value="">Budget</option>
-          {Object.values(RentRange).map((value) => (
-            <option key={value} value={value}>
-              {RENT_RANGE_LABELS[value]}
-            </option>
-          ))}
-        </FilterPill>
+          onChange={(value) => onChange('rentRange', value as Filters['rentRange'])}
+          options={[{ value: '', label: 'Budget' }, ...options(RENT_RANGE_LABELS)]}
+        />
         <FilterPill
           aria-label="Gender"
           value={filters.gender}
-          onChange={(e) => onChange('gender', e.target.value as Filters['gender'])}
-        >
-          <option value="">Gender</option>
-          {Object.entries(PROPERTY_GENDER_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </FilterPill>
+          onChange={(value) => onChange('gender', value as Filters['gender'])}
+          options={[{ value: '', label: 'Gender' }, ...options(PROPERTY_GENDER_LABELS)]}
+        />
         <FilterPill
           aria-label="Occupancy"
           value={filters.sharingType}
-          onChange={(e) => onChange('sharingType', e.target.value as SharingType | '')}
-        >
-          <option value="">Occupancy</option>
-          {Object.entries(SHARING_TYPE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </FilterPill>
+          onChange={(value) => onChange('sharingType', value as SharingType | '')}
+          options={[{ value: '', label: 'Occupancy' }, ...options(SHARING_TYPE_LABELS)]}
+        />
         <span aria-hidden="true" className="hidden h-7 border-l border-border xl:block" />
         <button
           ref={trigger}
@@ -157,13 +132,14 @@ export function DiscoveryFilters({
         <FilterPill
           aria-label="Sort properties"
           value={sort}
-          onChange={(e) => onSort?.(e.target.value as DiscoverySort)}
-        >
-          <option value="name">Sort: Name</option>
-          <option value="rent-asc">Price: Low to high</option>
-          <option value="rent-desc">Price: High to low</option>
-          <option value="distance">Distance (approx.)</option>
-        </FilterPill>
+          onChange={(value) => onSort?.(value as DiscoverySort)}
+          options={[
+            { value: 'name', label: 'Sort: Name' },
+            { value: 'rent-asc', label: 'Price: Low to high' },
+            { value: 'rent-desc', label: 'Price: High to low' },
+            { value: 'distance', label: 'Distance (approx.)' },
+          ]}
+        />
       </div>
       <Modal
         open={open}
@@ -212,7 +188,7 @@ export function DiscoveryFilters({
                 label="City"
                 name="discovery-city"
                 value={filters.city}
-                onChange={(e) => onChange('city', e.target.value)}
+                onChange={(selectedValue) => onChange('city', selectedValue)}
                 options={[
                   { value: '', label: 'All cities' },
                   ...cities.map((city) => ({ value: city, label: city })),
@@ -222,7 +198,7 @@ export function DiscoveryFilters({
                 label="Property"
                 name="discovery-property"
                 value={filters.propertyId}
-                onChange={(event) => onChange('propertyId', event.target.value)}
+                onChange={(selectedValue) => onChange('propertyId', selectedValue)}
                 options={[
                   { value: '', label: 'All properties' },
                   ...properties.map((pg) => ({ value: pg.id, label: pg.name })),
@@ -232,15 +208,15 @@ export function DiscoveryFilters({
                 label="Room type"
                 name="discovery-room-type"
                 value={filters.roomType}
-                onChange={(event) => onChange('roomType', event.target.value as RoomType | '')}
+                onChange={(selectedValue) => onChange('roomType', selectedValue as RoomType | '')}
                 options={[{ value: '', label: 'Any room type' }, ...options(ROOM_TYPE_LABELS)]}
               />
               <Select
                 label="Property type"
                 name="discovery-property-type"
                 value={filters.propertyType}
-                onChange={(event) =>
-                  onChange('propertyType', event.target.value as PropertyType | '')
+                onChange={(selectedValue) =>
+                  onChange('propertyType', selectedValue as PropertyType | '')
                 }
                 options={[
                   { value: '', label: 'Any property type' },

@@ -126,10 +126,10 @@ export function RegisterPage() {
         <TextInput className={controlClass} label="Mobile number (+91)" name="phone" type="tel" autoComplete="tel" placeholder="Enter mobile number"
           value={form.phone} onChange={(e) => update({ phone: e.target.value })} disabled={saving} maxLength={32} required />
         <Select className={controlClass} label="Gender" name="gender" options={genderOptions} value={form.gender}
-          onChange={(e) => update({ gender: e.target.value })} disabled={saving} required />
+          onChange={(selectedValue) => update({ gender: selectedValue })} disabled={saving} required />
         <Select className={controlClass} label="I am a" name="applicantType" options={applicantOptions} value={form.applicantType}
-          onChange={(e) => {
-            const applicantType = e.target.value as PublicInquiry['applicantType'];
+          onChange={(selectedValue) => {
+            const applicantType = selectedValue as PublicInquiry['applicantType'];
             const needsRoom = applicantType === 'STUDENT' || applicantType === 'WORKING_PROFESSIONAL';
             update({ applicantType, preferredCity: applicantType === 'OTHER' ? undefined : city,
               propertyId: needsRoom ? form.propertyId : undefined,
@@ -142,7 +142,7 @@ export function RegisterPage() {
               options={[{ value: '', label: locations.status === 'loading' ? 'Loading locations…' :
                 locations.data?.length ? 'Any location' : 'No locations available' },
                 ...(locations.data ?? []).map((name) => ({ label: name, value: name }))]}
-              value={city ?? ''} onChange={(e) => update({ preferredCity: e.target.value || undefined, propertyId: undefined })}
+              value={city ?? ''} onChange={(selectedValue) => update({ preferredCity: selectedValue || undefined, propertyId: undefined })}
               disabled={saving} />
             {locations.error ? <button type="button" className="text-sm text-primary" onClick={locations.reload}>Could not load locations. Retry</button> : null}
           </div>
@@ -154,7 +154,7 @@ export function RegisterPage() {
                 options={[{ value: '', label: !city ? 'Select a location first' : properties.status === 'loading' ? 'Loading PGs…'
                   : properties.data?.length ? 'Any PG' : 'No PGs available' },
                   ...(properties.data ?? []).map(({ id, name }) => ({ value: id, label: name }))]}
-                value={form.propertyId ?? ''} onChange={(e) => update({ propertyId: e.target.value || undefined })} />
+                value={form.propertyId ?? ''} onChange={(selectedValue) => update({ propertyId: selectedValue || undefined })} />
               {properties.error ? <button type="button" className="text-sm text-primary" onClick={properties.reload}>Could not load PGs. Retry</button> : null}
             </div>
             <div className="sm:col-span-2">
@@ -165,7 +165,7 @@ export function RegisterPage() {
         ) : null}
         {staff ? <Select className={controlClass} label="Interested job role" name="interestedJobRole" disabled={saving}
           options={[{ value: '', label: 'Any role' }, ...jobOptions]} value={form.interestedJobRole ?? ''}
-          onChange={(e) => update({ interestedJobRole: e.target.value || undefined })} /> : null}
+          onChange={(selectedValue) => update({ interestedJobRole: selectedValue || undefined })} /> : null}
         <div className="sm:col-span-2">
           <Textarea className="py-2" label="Additional requirements (optional)" name="message" placeholder="Tell us about your requirements"
             value={form.message} onChange={(e) => update({ message: e.target.value })} maxLength={2000} rows={2} disabled={saving} />

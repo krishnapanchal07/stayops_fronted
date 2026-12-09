@@ -255,10 +255,10 @@ export function TenantListPage() {
                   { label: 'All properties', value: '' },
                   ...propertyOptions.map((property) => ({ value: property.id, label: property.name })),
                 ]}
-                onChange={(event) =>
+                onChange={(selectedValue) =>
                   setFilters((current) => ({
                     ...current,
-                    propertyId: event.target.value,
+                    propertyId: selectedValue,
                     buildingId: '',
                     floorId: '',
                     roomId: '',
@@ -275,8 +275,8 @@ export function TenantListPage() {
                     label: building.name,
                   })),
                 ]}
-                onChange={(event) =>
-                  setFilters((current) => ({ ...current, buildingId: event.target.value, floorId: '', roomId: '' }))
+                onChange={(selectedValue) =>
+                  setFilters((current) => ({ ...current, buildingId: selectedValue, floorId: '', roomId: '' }))
                 }
               />
               <Select
@@ -286,7 +286,7 @@ export function TenantListPage() {
                   { label: 'All floors', value: '' },
                   ...(selectedBuilding?.floors ?? []).map((floor) => ({ value: floor.id, label: floor.name })),
                 ]}
-                onChange={(event) => setFilters((current) => ({ ...current, floorId: event.target.value, roomId: '' }))}
+                onChange={(selectedValue) => setFilters((current) => ({ ...current, floorId: selectedValue, roomId: '' }))}
               />
               <Select
                 name="roomFilter"
@@ -302,7 +302,7 @@ export function TenantListPage() {
                     })
                     .map((room) => ({ value: room.id, label: `Room ${room.roomNumber}` })),
                 ]}
-                onChange={(event) => setFilters((current) => ({ ...current, roomId: event.target.value }))}
+                onChange={(selectedValue) => setFilters((current) => ({ ...current, roomId: selectedValue }))}
               />
               <Select
                 name="statusFilter"
@@ -311,8 +311,8 @@ export function TenantListPage() {
                   { label: 'All statuses', value: '' },
                   ...Object.values(TenantStatus).map((value) => ({ value, label: TENANT_STATUS_LABELS[value] })),
                 ]}
-                onChange={(event) =>
-                  setFilters((current) => ({ ...current, status: event.target.value as TenantFilters['status'] }))
+                onChange={(selectedValue) =>
+                  setFilters((current) => ({ ...current, status: selectedValue as TenantFilters['status'] }))
                 }
               />
               <Select
@@ -324,10 +324,10 @@ export function TenantListPage() {
                   { label: 'Last 90 days', value: '90' },
                   { label: 'This year', value: 'YEAR' },
                 ]}
-                onChange={(event) =>
+                onChange={(selectedValue) =>
                   setFilters((current) => ({
                     ...current,
-                    moveInPeriod: event.target.value as TenantFilters['moveInPeriod'],
+                    moveInPeriod: selectedValue as TenantFilters['moveInPeriod'],
                   }))
                 }
               />

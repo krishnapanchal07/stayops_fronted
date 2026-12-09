@@ -102,10 +102,10 @@ export function InquiryForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label="Gender" name="gender" value={values.gender} required error={errors.gender}
           options={Object.entries(TENANT_GENDER_LABELS).map(([value, label]) => ({ value, label }))}
-          onChange={(event) => update('gender', event.target.value)} />
+          onChange={(selectedValue) => update('gender', selectedValue)} />
         <Select label="I am a" name="applicantType" value={values.applicantType} required
           options={[{ value: 'STUDENT', label: 'Student' }, { value: 'WORKING_PROFESSIONAL', label: 'Working Professional' }]}
-          onChange={(event) => update('applicantType', event.target.value as InquiryFormValues['applicantType'])} />
+          onChange={(selectedValue) => update('applicantType', selectedValue as InquiryFormValues['applicantType'])} />
       </div>
       <DateInput
         label="Preferred move-in"

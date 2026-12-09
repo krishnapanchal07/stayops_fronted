@@ -1,3 +1,12 @@
+@layer theme, base, mantine, components, utilities;
+@import '@mantine/core/styles/default-css-variables.layer.css';
+@import '@mantine/core/styles/global.layer.css';
+@import '@mantine/core/styles/InlineInput.layer.css';
+@import '@mantine/core/styles/Checkbox.layer.css';
+@import '@mantine/core/styles/Input.layer.css';
+@import '@mantine/core/styles/Popover.layer.css';
+@import '@mantine/core/styles/ScrollArea.layer.css';
+@import '@mantine/core/styles/Combobox.layer.css';
 @import 'tailwindcss';
 
 /*
@@ -85,6 +94,12 @@
 }
 
 @layer components {
+  @media (hover: hover) {
+    .stayops-select-option:hover:not([data-combobox-disabled], [data-combobox-selected]) {
+      background-color: color-mix(in srgb, var(--color-primary-muted) 65%, var(--color-surface));
+    }
+  }
+
   .sidebar-glass {
     --color-sidebar-muted: #d4e2f5;
     border-color: rgb(147 197 253 / 0.24);

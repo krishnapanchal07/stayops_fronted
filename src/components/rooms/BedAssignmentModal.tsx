@@ -77,7 +77,7 @@ export function BedAssignmentModal({
             { value: '', label: tenants.length ? 'Select tenant' : 'No unassigned tenants' },
             ...tenants.map((tenant) => ({ value: tenant.id, label: tenant.name })),
           ]}
-          onChange={(event) => setTenantId(event.target.value)}
+          onChange={(selectedValue) => setTenantId(selectedValue)}
           required
         />
         <DateInput

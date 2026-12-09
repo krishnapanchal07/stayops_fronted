@@ -180,7 +180,7 @@ export function TenantForm({
           name="gender"
           value={values.gender}
           options={[{ value: '', label: 'Select gender' }, ...genderOptions]}
-          onChange={(event) => update('gender', event.target.value as TenantFormValues['gender'])}
+          onChange={(selectedValue) => update('gender', selectedValue as TenantFormValues['gender'])}
         />
       </div>
 
@@ -267,10 +267,10 @@ export function TenantForm({
             name="propertyId"
             value={values.propertyId}
             options={[{ value: '', label: 'Select property' }, ...properties.map((property) => ({ value: property.id, label: property.name }))]}
-            onChange={(event) =>
+            onChange={(selectedValue) =>
               setValues((current) => ({
                 ...current,
-                propertyId: event.target.value,
+                propertyId: selectedValue,
                 buildingId: '',
                 floorId: '',
                 roomId: '',
@@ -284,10 +284,10 @@ export function TenantForm({
             name="buildingId"
             value={values.buildingId}
             options={[{ value: '', label: 'Select building' }, ...buildingOptions]}
-            onChange={(event) =>
+            onChange={(selectedValue) =>
               setValues((current) => ({
                 ...current,
-                buildingId: event.target.value,
+                buildingId: selectedValue,
                 floorId: '',
                 roomId: '',
                 bedId: '',
@@ -300,8 +300,8 @@ export function TenantForm({
             name="floorId"
             value={values.floorId}
             options={[{ value: '', label: 'Select floor' }, ...floorOptions]}
-            onChange={(event) =>
-              setValues((current) => ({ ...current, floorId: event.target.value, roomId: '', bedId: '' }))
+            onChange={(selectedValue) =>
+              setValues((current) => ({ ...current, floorId: selectedValue, roomId: '', bedId: '' }))
             }
             disabled={!canAssignRoom}
           />
@@ -310,11 +310,11 @@ export function TenantForm({
             name="roomId"
             value={values.roomId}
             options={[{ value: '', label: 'No room yet' }, ...roomOptions]}
-            onChange={(event) => {
-              const room = rooms.find((item) => item.id === event.target.value);
+            onChange={(selectedValue) => {
+              const room = rooms.find((item) => item.id === selectedValue);
               setValues((current) => ({
                 ...current,
-                roomId: event.target.value,
+                roomId: selectedValue,
                 bedId: '',
                 roomRent: room?.monthlyRent ?? current.roomRent,
                 securityDeposit: room?.securityDeposit ?? current.securityDeposit,
@@ -327,11 +327,11 @@ export function TenantForm({
             name="bedId"
             value={values.bedId}
             options={[{ value: '', label: 'No bed yet' }, ...bedOptions]}
-            onChange={(event) => {
-              const bed = selectedRoom?.beds.find((item) => item.id === event.target.value);
+            onChange={(selectedValue) => {
+              const bed = selectedRoom?.beds.find((item) => item.id === selectedValue);
               setValues((current) => ({
                 ...current,
-                bedId: event.target.value,
+                bedId: selectedValue,
                 roomRent: bed?.rent ?? current.roomRent,
               }));
             }}
@@ -344,7 +344,7 @@ export function TenantForm({
             name="status"
             value={values.status}
             options={statusOptions}
-            onChange={(event) => update('status', event.target.value as TenantFormValues['status'])}
+            onChange={(selectedValue) => update('status', selectedValue as TenantFormValues['status'])}
           />
           <DateInput
             label="Move-in Date"
@@ -389,7 +389,7 @@ export function TenantForm({
         options={values.source === TenantSource.INQUIRY ? [{ value: TenantSource.INQUIRY, label: 'Inquiry' }] : sourceOptions}
         disabled={mode === 'edit'}
         helperText="Use Convert to Tenant from Inquiries to keep the real inquiry ID. Inquiry source is set only by conversion."
-        onChange={(event) => update('source', event.target.value as TenantFormValues['source'])}
+        onChange={(selectedValue) => update('source', selectedValue as TenantFormValues['source'])}
       />
 
       <Textarea

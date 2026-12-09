@@ -286,10 +286,10 @@ export function RoomListPage() {
                   { label: 'All properties', value: '' },
                   ...propertyOptions.map((property) => ({ value: property.id, label: property.name })),
                 ]}
-                onChange={(event) =>
+                onChange={(selectedValue) =>
                   setFilters((current) => ({
                     ...current,
-                    propertyId: event.target.value,
+                    propertyId: selectedValue,
                     buildingId: '',
                     floorId: '',
                   }))
@@ -305,8 +305,8 @@ export function RoomListPage() {
                     label: building.name,
                   })),
                 ]}
-                onChange={(event) =>
-                  setFilters((current) => ({ ...current, buildingId: event.target.value, floorId: '' }))
+                onChange={(selectedValue) =>
+                  setFilters((current) => ({ ...current, buildingId: selectedValue, floorId: '' }))
                 }
               />
               <Select
@@ -316,7 +316,7 @@ export function RoomListPage() {
                   { label: 'All floors', value: '' },
                   ...(selectedBuilding?.floors ?? []).map((floor) => ({ value: floor.id, label: floor.name })),
                 ]}
-                onChange={(event) => setFilters((current) => ({ ...current, floorId: event.target.value }))}
+                onChange={(selectedValue) => setFilters((current) => ({ ...current, floorId: selectedValue }))}
               />
               <Select
                 name="typeFilter"
@@ -325,10 +325,10 @@ export function RoomListPage() {
                   { label: 'All room types', value: '' },
                   ...Object.values(RoomType).map((value) => ({ value, label: ROOM_TYPE_LABELS[value] })),
                 ]}
-                onChange={(event) =>
+                onChange={(selectedValue) =>
                   setFilters((current) => ({
                     ...current,
-                    roomType: event.target.value as RoomFilters['roomType'],
+                    roomType: selectedValue as RoomFilters['roomType'],
                   }))
                 }
               />
@@ -342,10 +342,10 @@ export function RoomListPage() {
                     label: SHARING_TYPE_LABELS[value],
                   })),
                 ]}
-                onChange={(event) =>
+                onChange={(selectedValue) =>
                   setFilters((current) => ({
                     ...current,
-                    sharingType: event.target.value as RoomFilters['sharingType'],
+                    sharingType: selectedValue as RoomFilters['sharingType'],
                   }))
                 }
               />
@@ -356,10 +356,10 @@ export function RoomListPage() {
                   { label: 'All statuses', value: '' },
                   ...Object.values(RoomStatus).map((value) => ({ value, label: ROOM_STATUS_LABELS[value] })),
                 ]}
-                onChange={(event) =>
+                onChange={(selectedValue) =>
                   setFilters((current) => ({
                     ...current,
-                    status: event.target.value as RoomFilters['status'],
+                    status: selectedValue as RoomFilters['status'],
                   }))
                 }
               />
@@ -371,10 +371,10 @@ export function RoomListPage() {
                   { label: 'Has available beds', value: 'HAS_AVAILABLE' },
                   { label: 'No available beds', value: 'NO_AVAILABLE' },
                 ]}
-                onChange={(event) =>
+                onChange={(selectedValue) =>
                   setFilters((current) => ({
                     ...current,
-                    availability: event.target.value as RoomFilters['availability'],
+                    availability: selectedValue as RoomFilters['availability'],
                   }))
                 }
               />

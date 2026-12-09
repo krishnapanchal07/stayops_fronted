@@ -97,7 +97,7 @@ export function TenantStatusModal({
               name="tenantStatus"
               value={status}
               options={options}
-              onChange={(event) => setStatus(event.target.value as TenantStatus)}
+              onChange={(selectedValue) => setStatus(selectedValue as TenantStatus)}
             />
           </>
         )}

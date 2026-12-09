@@ -135,8 +135,8 @@ export function RecordPaymentModal({
             { value: '', label: 'All authorized properties' },
             ...(properties.data ?? []).map((p) => ({ value: p.id, label: p.name })),
           ]}
-          onChange={(event) => {
-            setPropertyId(event.target.value);
+          onChange={(selectedValue) => {
+            setPropertyId(selectedValue);
             setValues((current) => ({ ...current, tenantId: '', invoiceId: '', amount: 0 }));
           }}
         />
@@ -162,10 +162,10 @@ export function RecordPaymentModal({
               label: `${tenant.fullName} · ${tenant.tenantCode}`,
             })),
           ]}
-          onChange={(event) =>
+          onChange={(selectedValue) =>
             setValues((current) => ({
               ...current,
-              tenantId: event.target.value,
+              tenantId: selectedValue,
               invoiceId: '',
               amount: 0,
             }))
@@ -194,7 +194,7 @@ export function RecordPaymentModal({
               label: `${invoice.invoiceNumber} · ${formatINR(invoice.outstandingAmount)} due`,
             })),
           ]}
-          onChange={(event) => applyInvoice(event.target.value)}
+          onChange={(selectedValue) => applyInvoice(selectedValue)}
         />
         {selected ? (
           <div className="grid grid-cols-3 gap-3 rounded-xl bg-background p-3 text-sm">
@@ -235,10 +235,10 @@ export function RecordPaymentModal({
             value: method,
             label: PAYMENT_METHOD_LABELS[method],
           }))}
-          onChange={(event) =>
+          onChange={(selectedValue) =>
             setValues((current) => ({
               ...current,
-              method: event.target.value as PaymentFormValues['method'],
+              method: selectedValue as PaymentFormValues['method'],
             }))
           }
         />

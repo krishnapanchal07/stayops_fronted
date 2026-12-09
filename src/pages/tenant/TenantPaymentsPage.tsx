@@ -193,7 +193,7 @@ export function TenantPaymentsPage() {
                   'Cancelled',
                 ].map((value) => ({ value, label: value })),
               ]}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(selectedValue) => setStatusFilter(selectedValue)}
             />
             <Select
               label="Payment Method"
@@ -206,7 +206,7 @@ export function TenantPaymentsPage() {
                   label: PAYMENT_METHOD_LABELS[value],
                 })),
               ]}
-              onChange={(e) => setMethod(e.target.value)}
+              onChange={(selectedValue) => setMethod(selectedValue)}
             />
           </div>
           <TextInput

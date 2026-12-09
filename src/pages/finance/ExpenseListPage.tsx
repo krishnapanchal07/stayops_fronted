@@ -220,8 +220,8 @@ export function ExpenseListPage() {
                   label: property.name,
                 })),
               ]}
-              onChange={(event) =>
-                setFilters((current) => ({ ...current, propertyId: event.target.value }))
+              onChange={(selectedValue) =>
+                setFilters((current) => ({ ...current, propertyId: selectedValue }))
               }
             />
             <Select
@@ -235,10 +235,10 @@ export function ExpenseListPage() {
                   label: EXPENSE_CATEGORY_LABELS[value],
                 })),
               ]}
-              onChange={(event) =>
+              onChange={(selectedValue) =>
                 setFilters((current) => ({
                   ...current,
-                  category: event.target.value as ExpenseFilters['category'],
+                  category: selectedValue as ExpenseFilters['category'],
                 }))
               }
             />
@@ -253,10 +253,10 @@ export function ExpenseListPage() {
                   label: EXPENSE_STATUS_LABELS[value],
                 })),
               ]}
-              onChange={(event) =>
+              onChange={(selectedValue) =>
                 setFilters((current) => ({
                   ...current,
-                  status: event.target.value as ExpenseFilters['status'],
+                  status: selectedValue as ExpenseFilters['status'],
                 }))
               }
             />
