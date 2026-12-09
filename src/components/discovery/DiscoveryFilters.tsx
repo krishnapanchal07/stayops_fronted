@@ -3,6 +3,7 @@ import { RENT_RANGE_LABELS } from '@/types/inquiry';
 import { PROPERTY_GENDER_LABELS, PROPERTY_TYPE_LABELS, PropertyType } from '@/types/property';
 import { ROOM_TYPE_LABELS, RoomType, SHARING_TYPE_LABELS, SharingType } from '@/types/room';
 import { Select } from '@/components/forms/Select';
+import { TextInput } from '@/components/forms/TextInput';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { DiscoveryAmenityChips } from './DiscoveryAmenityChips';
 import { Modal } from '@/components/ui/Modal';
@@ -170,19 +171,17 @@ export function DiscoveryFilters({
             <summary className="mb-4 cursor-pointer text-sm font-semibold">
               Other search options
             </summary>
-            <label className="mb-4 block text-sm font-medium">
-              Find a place
-              <span className="relative mt-2 block">
-                <Search size={17} className="absolute top-3.5 left-3 text-primary" />
-                <input
-                  type="search"
-                  value={filters.query}
-                  onChange={(e) => onChange('query', e.target.value)}
-                  placeholder="Property, city, locality or room…"
-                  className="h-11 w-full rounded-xl border border-border bg-background pr-3 pl-10 text-sm"
-                />
-              </span>
-            </label>
+            <div className="mb-4">
+              <TextInput
+                label="Find a place"
+                type="search"
+                value={filters.query}
+                onChange={(event) => onChange('query', event.target.value)}
+                placeholder="Property, city, locality or room…"
+                leftIcon={<Search size={17} aria-hidden="true" className="text-primary" />}
+                className="bg-background"
+              />
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Select
                 label="City"

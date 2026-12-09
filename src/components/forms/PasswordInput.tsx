@@ -1,6 +1,13 @@
-import { TextInput } from '@/components/forms/TextInput';
+import {
+  fieldBorderClass,
+  fieldControlClass,
+  fieldFeedbackClassNames,
+  fieldWrapperOrder,
+} from '@/components/forms/fieldStyles';
+import { cn } from '@/utils/cn';
+import { PasswordInput as MantinePasswordInput } from '@mantine/core';
 import { Eye, EyeOff, Lock } from 'lucide-react';
-import { useState, type InputHTMLAttributes } from 'react';
+import { useState, type InputHTMLAttributes, type MouseEvent } from 'react';
 
 interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
   label?: string;
@@ -8,26 +15,54 @@ interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   helperText?: string;
 }
 
-export function PasswordInput({ label = 'Password', ...props }: PasswordInputProps) {
+function VisibilityIcon({ reveal }: { reveal: boolean }) {
+  const Icon = reveal ? EyeOff : Eye;
+  return <Icon aria-hidden="true" className="h-4 w-4" />;
+}
+
+export function PasswordInput({
+  label = 'Password',
+  error,
+  helperText,
+  id,
+  className,
+  autoComplete = 'current-password',
+  ...props
+}: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <TextInput
+    <MantinePasswordInput
       {...props}
+      id={id ?? props.name}
       label={label}
-      type={visible ? 'text' : 'password'}
-      autoComplete={props.autoComplete ?? 'current-password'}
-      leftIcon={<Lock className="h-4 w-4" />}
-      rightIcon={
-        <button
-          type="button"
-          className="text-muted hover:text-text"
-          aria-label={visible ? 'Hide password' : 'Show password'}
-          onClick={() => setVisible((current) => !current)}
-        >
-          {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-        </button>
-      }
+      autoComplete={autoComplete}
+      description={error ? undefined : helperText}
+      error={error}
+      aria-invalid={error ? true : props['aria-invalid']}
+      errorProps={{ role: 'alert' }}
+      leftSection={<Lock aria-hidden="true" className="h-4 w-4" />}
+      leftSectionWidth={40}
+      leftSectionPointerEvents="none"
+      rightSectionWidth={40}
+      visible={visible}
+      onVisibilityChange={setVisible}
+      visibilityToggleFocusable
+      visibilityToggleIcon={VisibilityIcon}
+      visibilityToggleButtonProps={{
+        'aria-label': visible ? 'Hide password' : 'Show password',
+        onClick: (event: MouseEvent<HTMLButtonElement>) => {
+          // Keyboard and pointer handling live in Mantine. An assistive click can arrive on its own.
+          if (event.detail === 0) setVisible((current) => !current);
+        },
+      }}
+      inputWrapperOrder={fieldWrapperOrder}
+      classNames={{
+        ...fieldFeedbackClassNames,
+        input: cn(fieldControlClass, fieldBorderClass(error), !error && 'focus-within:border-primary'),
+        innerInput: cn('text-sm placeholder:text-muted', className),
+        section: 'text-muted',
+      }}
     />
   );
 }

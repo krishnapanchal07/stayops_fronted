@@ -1,12 +1,8 @@
 import { TextInput } from '@/components/forms/TextInput';
 import { cn } from '@/utils/cn';
-import type { InputHTMLAttributes } from 'react';
+import type { ComponentProps } from 'react';
 
-interface DateInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
-  label?: string;
-  error?: string;
-  helperText?: string;
-}
+type DateInputProps = Omit<ComponentProps<typeof TextInput>, 'type' | 'leftIcon' | 'rightIcon'>;
 
 export function DateInput({ className, onClick, ...props }: DateInputProps) {
   return (
