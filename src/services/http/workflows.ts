@@ -1,9 +1,9 @@
 import axios from 'axios';
 import { httpClient } from '@/services/http/client';
 
-export async function workflowRequest<T>(method: 'get' | 'post' | 'patch', url: string, data?: unknown, headers?: Record<string, string>): Promise<T> {
+export async function workflowRequest<T>(method: 'get' | 'post' | 'patch', url: string, data?: unknown, headers?: Record<string, string>, timeout?: number): Promise<T> {
   try {
-    return (await httpClient.request<T>({ method, url, data, headers })).data;
+    return (await httpClient.request<T>({ method, url, data, headers, ...(timeout ? { timeout } : {}) })).data;
   } catch (cause) {
     if (axios.isAxiosError(cause)) {
       const message = cause.response?.data?.error?.message;

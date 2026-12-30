@@ -252,7 +252,7 @@ export function InvoiceFormModal({
               />
               <button
                 type="button"
-                className="mt-6 inline-flex h-10 w-10 items-center justify-center rounded-xl text-danger hover:bg-danger/10"
+                className="mt-6 inline-flex h-9 w-9 items-center justify-center rounded-xl text-danger hover:bg-danger/10"
                 aria-label="Remove item"
                 onClick={() =>
                   setValues((current) => ({

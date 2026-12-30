@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Avatar } from '@/components/common/Avatar';
 import { Dropdown } from '@/components/common/Dropdown';
 import { Logo } from '@/components/common/Logo';
@@ -43,6 +44,7 @@ export function Topbar({ user, onLogout }: TopbarProps) {
       </Link>
 
       <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+        <ThemeToggle />
         <Dropdown
           items={[
             {

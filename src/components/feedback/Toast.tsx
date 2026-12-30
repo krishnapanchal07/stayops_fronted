@@ -7,10 +7,10 @@ import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { useEffect } from 'react';
 
 const styles: Record<ToastVariant, string> = {
-  success: 'border-success/20 bg-white',
-  error: 'border-danger/20 bg-white',
-  info: 'border-info/20 bg-white',
-  warning: 'border-warning/20 bg-white',
+  success: 'border-success/20 bg-surface',
+  error: 'border-danger/20 bg-surface',
+  info: 'border-info/20 bg-surface',
+  warning: 'border-warning/20 bg-surface',
 };
 
 const iconStyles: Record<ToastVariant, string> = {

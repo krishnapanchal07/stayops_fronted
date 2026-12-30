@@ -146,6 +146,19 @@ export interface Invoice {
   status: InvoiceStatus;
 }
 
+/** What happened to the pay link email. */
+export interface PayLinkResult {
+  status: 'SENT' | 'FAILED' | 'SKIPPED' | 'EXISTING';
+  detail: string;
+  email: string | null;
+}
+
+export interface PayLinkConfirmation {
+  status: 'OPEN' | 'APPLIED' | 'CANCELLED' | 'RECONCILIATION_REQUIRED';
+  invoiceNumber: string;
+  amount: number;
+}
+
 export interface InvoiceRecord {
   id: string;
   invoiceNumber: string;

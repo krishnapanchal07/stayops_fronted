@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Logo } from '@/components/common/Logo';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
@@ -24,6 +25,7 @@ export function BrowseLayout() {
             </Link>
           </div>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             {isAuthenticated ? (
               <Button size="sm" onClick={() => navigate(dashboardPath)}>
                 Go to dashboard

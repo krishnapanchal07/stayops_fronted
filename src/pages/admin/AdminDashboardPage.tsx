@@ -75,7 +75,7 @@ export function AdminDashboardPage() {
                             <td className="py-3 font-medium">{row.tenant}</td>
                             <td className="py-3 text-muted">{row.room}</td>
                             <td className="py-3">{formatINR(row.amount)}</td>
-                            <td className="py-3 text-muted">{formatShortDate(row.dueDate)}</td>
+                            <td className="py-3 whitespace-nowrap text-muted">{formatShortDate(row.dueDate)}</td>
                             <td className="py-3">
                               <StatusPill value={row.status} />
                             </td>

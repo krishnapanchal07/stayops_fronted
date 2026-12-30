@@ -13,6 +13,7 @@ import {
 } from '@/components/landing/LandingSections';
 import { useLandingMotion } from '@/hooks/useLandingMotion';
 import '@/styles/landing.css';
+import '@/styles/landing-dark.css';
 
 export default function LandingPage() {
   const root = useRef<HTMLDivElement>(null);

@@ -204,6 +204,16 @@ export function PropertyForm({
         rows={3}
       />
 
+      <Textarea
+        label="Rules & Policies (optional)"
+        name="rules"
+        helperText="One rule per line. Shown on the room pages only when at least one is added."
+        value={(values.rules ?? []).join('\n')}
+        onChange={(event) => update('rules', event.target.value.split('\n'))}
+        error={errors.rules}
+        rows={4}
+      />
+
       <fieldset>
         <legend className="typo-label mb-2">Amenities</legend>
         <div className="grid gap-2 sm:grid-cols-2">

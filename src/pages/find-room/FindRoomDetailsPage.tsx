@@ -18,7 +18,7 @@ import { roomService } from '@/services/room/roomService';
 import { BedStatus, SHARING_TYPE_LABELS } from '@/types/room';
 import type { InquiryFormValues } from '@/types/inquiry';
 import { formatINR } from '@/utils/format';
-import { DEFAULT_ROOM_POLICIES, hasAmenity, listingTitle, roomSpecRows } from '@/utils/roomListing';
+import { hasAmenity, listingTitle, roomSpecRows } from '@/utils/roomListing';
 import { Bath, BookOpen, Fan, Shirt, Snowflake, Wifi } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -137,22 +137,24 @@ export function FindRoomDetailsPage() {
               <Card>
                 <CardHeader title="About This Room" />
                 <p className="typo-secondary">{room.description}</p>
-                <div className="mt-5">
-                  <h3 className="typo-subtitle mb-3">Amenities</h3>
-                  <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {visibleAmenities.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <li key={item.label} className="flex items-center gap-2 text-sm text-text">
-                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                            <Icon className="h-4 w-4" />
-                          </span>
-                          {item.label}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
+                {visibleAmenities.length > 0 ? (
+                  <div className="mt-5">
+                    <h3 className="typo-subtitle mb-3">Amenities</h3>
+                    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {visibleAmenities.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <li key={item.label} className="flex items-center gap-2 text-sm text-text">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                              <Icon className="h-4 w-4" />
+                            </span>
+                            {item.label}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ) : null}
               </Card>
             </div>
 
@@ -172,14 +174,16 @@ export function FindRoomDetailsPage() {
                   </div>
                 </dl>
               </Card>
-              <Card>
-                <CardHeader title="Rules & Policies" />
-                <ul className="list-disc space-y-2 pl-5 text-sm text-text-secondary">
-                  {DEFAULT_ROOM_POLICIES.map((rule) => (
-                    <li key={rule}>{rule}</li>
-                  ))}
-                </ul>
-              </Card>
+              {room.rules?.length ? (
+                <Card>
+                  <CardHeader title="Rules & Policies" />
+                  <ul className="list-disc space-y-2 pl-5 text-sm text-text-secondary">
+                    {room.rules.map((rule) => (
+                      <li key={rule}>{rule}</li>
+                    ))}
+                  </ul>
+                </Card>
+              ) : null}
             </div>
           </div>
         </div>

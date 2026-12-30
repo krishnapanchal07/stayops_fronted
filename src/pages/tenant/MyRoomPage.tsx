@@ -33,15 +33,14 @@ export function MyRoomPage() {
   const loader = useCallback(async () => {
     if (!tenantId) throw new Error('Unable to load room information.');
     const tenant = await tenantService.getMyTenant();
-    if (!tenant) return { tenant: null, room: null, bed: null, roommates: [], property: null, rules: [] };
-    const [room, bed, roommates, property, rules] = await Promise.all([
+    if (!tenant) return { tenant: null, room: null, bed: null, roommates: [], property: null };
+    const [room, bed, roommates, property] = await Promise.all([
       tenantService.getTenantRoom(tenantId),
       tenantService.getTenantBed(tenantId),
       tenantService.getRoommates(tenantId),
       tenant.propertyId ? propertyService.getPropertyById(tenant.propertyId) : Promise.resolve(null),
-      tenant.propertyId ? propertyService.getPropertyRules(tenant.propertyId) : Promise.resolve([]),
     ]);
-    return { tenant, room, bed, roommates, property, rules };
+    return { tenant, room, bed, roommates, property };
   }, [tenantId]);
 
   const { data, status, error, reload } = useAsyncResource(loader);
@@ -107,7 +106,6 @@ export function MyRoomPage() {
 
             <Card>
               <CardHeader title="Room information" />
-              <p className="typo-helper mb-4">Allocation is saved on the server. Room photos, amenities and rules use the temporary development catalog.</p>
               <dl className="grid gap-4 sm:grid-cols-2">
                 <Info label="Room" value={data.room.roomNumber} />
                 <Info label="Building" value={data.room.buildingName} />
@@ -135,14 +133,16 @@ export function MyRoomPage() {
               )}
             </Card>
 
-            <Card>
-              <CardHeader title="Room rules" />
-              <ul className="list-disc space-y-2 pl-5 text-sm text-text">
-                {data.rules.map((rule) => (
-                  <li key={rule}>{rule}</li>
-                ))}
-              </ul>
-            </Card>
+            {data.property?.rules?.length ? (
+              <Card>
+                <CardHeader title="Room rules" />
+                <ul className="list-disc space-y-2 pl-5 text-sm text-text">
+                  {data.property.rules.map((rule) => (
+                    <li key={rule}>{rule}</li>
+                  ))}
+                </ul>
+              </Card>
+            ) : null}
           </div>
 
           <div className="space-y-5">

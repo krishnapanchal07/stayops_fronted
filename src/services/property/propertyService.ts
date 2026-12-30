@@ -15,7 +15,6 @@ export const propertyService = {
   searchProperties: (filters: PropertyFilters) => workflowList<PropertyListItem>(`/properties?${new URLSearchParams({...filters})}`),
   getPropertySummary: () => workflowRequest<PropertySummary & {cities: string[]}>('get','/properties/summary'),
   getOwners: () => workflowRequest<{id:string;name:string}[]>('get','/properties/owners'),
-  getPropertyRules: async (propertyId: string): Promise<string[]> => { void propertyId; return []; },
   createProperty: (values: PropertyFormValues) => workflowRequest<PropertyListItem>('post','/properties',values),
   updateProperty: (id: string, values: PropertyFormValues) => workflowRequest<PropertyListItem>('patch',`/properties/${id}`,values),
   togglePropertyStatus: async (id: string) => {

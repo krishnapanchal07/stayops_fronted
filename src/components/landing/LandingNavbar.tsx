@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Logo } from '@/components/common/Logo';
 import { PATHS } from '@/routes/paths';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
@@ -67,6 +68,7 @@ export function LandingNavbar() {
           <Link className="so-button so-button-small" to={PATHS.inquiry}>
             Create Inquiry <ArrowUpRight size={16} />
           </Link>
+          <ThemeToggle />
         </nav>
       </div>
     </header>

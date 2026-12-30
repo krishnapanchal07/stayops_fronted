@@ -1,5 +1,6 @@
 import { useFinanceTable } from '@/hooks/useFinanceTable';
-import { TextInput } from '@/components/forms/TextInput';
+import { RecordCode } from '@/components/common/RecordCode';
+import { SearchInput } from '@/components/forms/SearchInput';
 import { daysOverdue } from '@/utils/financeCalc';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Card, CardHeader } from '@/components/common/Card';
@@ -63,7 +64,13 @@ export function OutstandingDuesPage() {
       render: (row) => row.roomNumber ?? '—',
     },
     { id: 'propertyName', header: 'Property', accessor: 'propertyName', sortable: true },
-    { id: 'invoiceNumber', header: 'Invoice', accessor: 'invoiceNumber', sortable: true },
+    {
+      id: 'invoiceNumber',
+      header: 'Invoice',
+      accessor: 'invoiceNumber',
+      sortable: true,
+      render: (row) => <RecordCode value={row.invoiceNumber} />,
+    },
     { id: 'total', header: 'Total', accessor: 'total', render: (row) => formatINR(row.total) },
     {
       id: 'paidAmount',
@@ -82,6 +89,7 @@ export function OutstandingDuesPage() {
       header: 'Due date',
       accessor: 'dueDate',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (row) => formatShortDate(row.dueDate),
     },
     { id: 'daysOverdue', header: 'Days overdue', accessor: 'daysOverdue', sortable: true },
@@ -194,7 +202,15 @@ export function OutstandingDuesPage() {
             )}
           </Card>
 
-          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2">
+          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-3">
+            <SearchInput
+              label="Search"
+              name="duesSearch"
+              aria-label="Search open invoices"
+              placeholder="Invoice, tenant, room"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
             <Select
               label="Property"
               name="propertyId"
@@ -227,12 +243,6 @@ export function OutstandingDuesPage() {
 
           <Card>
             <CardHeader title="Open invoices" />
-            <TextInput
-              label="Search"
-              name="duesSearch"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
             <DataTable
               columns={columns}
               data={filtered}

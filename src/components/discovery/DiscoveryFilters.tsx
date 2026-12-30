@@ -126,7 +126,7 @@ export function DiscoveryFilters({
           type="button"
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-primary hover:bg-primary-soft"
+          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-primary hover:bg-primary-soft"
         >
           <SlidersHorizontal size={16} /> More Filters
         </button>

@@ -31,7 +31,7 @@ import { formatINR, formatShortDate } from '@/utils/format';
 import { MoreHorizontal, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useFinanceTable } from '@/hooks/useFinanceTable';
-import { TextInput } from '@/components/forms/TextInput';
+import { SearchInput } from '@/components/forms/SearchInput';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export function ExpenseListPage() {
@@ -68,6 +68,7 @@ export function ExpenseListPage() {
       header: 'Date',
       accessor: 'expenseDate',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (row) => formatShortDate(row.expenseDate),
     },
     { id: 'propertyName', header: 'Property', accessor: 'propertyName', sortable: true },
@@ -187,12 +188,6 @@ export function ExpenseListPage() {
           ) : null}
 
           <Card>
-            <TextInput
-              label="Search"
-              name="financeSearch"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
             <CardHeader title="Category breakdown" />
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {Object.values(ExpenseCategory).map((category) => {
@@ -208,7 +203,15 @@ export function ExpenseListPage() {
             </div>
           </Card>
 
-          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-3">
+          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
+            <SearchInput
+              label="Search"
+              name="expenseSearch"
+              aria-label="Search expenses"
+              placeholder="Description, vendor, property"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
             <Select
               label="Property"
               name="propertyId"

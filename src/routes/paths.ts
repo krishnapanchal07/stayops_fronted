@@ -11,6 +11,7 @@ export const PATHS = {
   findRoom: '/find-room',
   publicPropertyDetail: '/find-room/properties/:propertyId',
   findRoomDetail: '/find-room/:roomId',
+  payReturn: '/pay/return',
   forbidden: '/403',
   notFound: '/404',
 

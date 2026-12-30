@@ -119,6 +119,8 @@ export interface Room {
   id: string;
   propertyId: string;
   propertyName: string;
+  /** The property's rules, repeated on each of its rooms. */
+  rules?: string[];
   buildingId: string;
   buildingName: string;
   floorId: string;

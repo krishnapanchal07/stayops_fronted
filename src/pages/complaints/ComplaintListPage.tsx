@@ -1,4 +1,4 @@
-import { TextInput } from '@/components/forms/TextInput';
+import { RecordCode } from '@/components/common/RecordCode';
 import { Card } from '@/components/common/Card';
 import { Dropdown } from '@/components/common/Dropdown';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -168,7 +168,7 @@ export function ComplaintListPage() {
       header: 'Complaint ID',
       accessor: 'complaintCode',
       sortable: true,
-      render: (row) => <span className="font-semibold text-text">{row.complaintCode}</span>,
+      render: (row) => <RecordCode value={row.complaintCode} className="font-semibold text-text" />,
     },
     ...(!isTenant
       ? [{ id: 'tenant', header: 'Tenant', accessor: 'tenantName' as const, sortable: true }]
@@ -209,6 +209,7 @@ export function ComplaintListPage() {
       header: 'Created',
       accessor: 'createdAt',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (row) => formatShortDate(row.createdAt),
     },
     {
@@ -216,6 +217,7 @@ export function ComplaintListPage() {
       header: 'Due',
       accessor: 'dueAt',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (row) => <span title={formatDateTime(row.dueAt)}>{formatShortDate(row.dueAt)}</span>,
     },
     {
@@ -298,20 +300,31 @@ export function ComplaintListPage() {
           </div> : null}
 
           {isTenant ? (
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  ['ALL', 'All'],
-                  ['OPEN', 'Open'],
-                  ['IN_PROGRESS', 'In Progress'],
-                  ['RESOLVED', 'Resolved'],
-                  ['OVERDUE', 'Overdue'],
-                ] as const
-              ).map(([value, label]) => (
-                <Button key={value} size="sm" variant={tab === value ? 'primary' : 'outline'} onClick={() => setTab(value)}>
-                  {label}
-                </Button>
-              ))}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    ['ALL', 'All'],
+                    ['OPEN', 'Open'],
+                    ['IN_PROGRESS', 'In Progress'],
+                    ['RESOLVED', 'Resolved'],
+                    ['OVERDUE', 'Overdue'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <Button key={value} size="sm" variant={tab === value ? 'primary' : 'outline'} onClick={() => setTab(value)}>
+                    {label}
+                  </Button>
+                ))}
+              </div>
+              <div className="w-full sm:w-80">
+                <SearchInput
+                  name="tenantComplaintSearch"
+                  aria-label="Search complaints"
+                  placeholder="Search complaint ID, title, room"
+                  value={table.search}
+                  onChange={(event) => table.setSearch(event.target.value)}
+                />
+              </div>
             </div>
           ) : (
             <div className="grid items-end gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -443,7 +456,6 @@ export function ComplaintListPage() {
           )}
 
           {isTenant && !tenant?.roomId ? <p className="typo-helper">A current room allocation is required to raise a complaint.</p> : null}
-          {isTenant ? <TextInput label="Search complaints" name="tenantComplaintSearch" value={table.search} onChange={(event) => table.setSearch(event.target.value)} /> : null}
             <DataTable
               columns={columns}
               data={table.data?.items ?? []}

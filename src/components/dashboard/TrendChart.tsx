@@ -26,14 +26,20 @@ export function TrendChart({ title, data, emptyMessage = 'No data to show for th
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid stroke={colorTokens.border} vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: colorTokens.muted, fontSize: 12 }} axisLine={false} />
+            <CartesianGrid stroke="var(--color-border)" vertical={false} />
+            <XAxis dataKey="label" tick={{ fill: 'var(--color-muted)', fontSize: 12 }} axisLine={false} />
             <YAxis
-              tick={{ fill: colorTokens.muted, fontSize: 12 }}
+              tick={{ fill: 'var(--color-muted)', fontSize: 12 }}
               axisLine={false}
               tickFormatter={(value: number) => `${Math.round(value / 1000)}k`}
             />
             <Tooltip
+              contentStyle={{
+                background: 'var(--color-surface)',
+                border: '1px solid var(--color-border)',
+                borderRadius: 12,
+              }}
+              labelStyle={{ color: 'var(--color-text)' }}
               formatter={(value) => [
                 typeof value === 'number' ? value.toLocaleString('en-IN') : String(value ?? ''),
                 'Amount',

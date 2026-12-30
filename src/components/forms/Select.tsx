@@ -5,6 +5,9 @@ import { Select as MantineSelect } from '@mantine/core';
 import { ChevronDown } from 'lucide-react';
 import { useRef, useState } from 'react';
 
+/** Longer lists need scrolling, so they also get type-to-search. */
+const SEARCH_ABOVE_OPTIONS = 7;
+
 interface SelectProps {
   label?: string;
   'aria-label'?: string;
@@ -44,6 +47,7 @@ export function Select({
     if (!uniqueOptions.has(option.value)) uniqueOptions.set(option.value, option);
   }
   const selected = uniqueOptions.has(value) ? value : null;
+  const searchable = uniqueOptions.size > SEARCH_ABOVE_OPTIONS;
   const validationError = error || (invalid && !selected && !disabled ? 'Select an option.' : undefined);
 
   return (
@@ -70,7 +74,14 @@ export function Select({
         }}
         allowDeselect={false}
         maxDropdownHeight={232}
-        nothingFoundMessage="No options available"
+        searchable={searchable}
+        // Stay closed when a modal moves focus here; a click or typing opens the list.
+        openOnFocus={false}
+        selectFirstOptionOnChange={searchable}
+        // The box shows the current choice, so select it to let typing replace it.
+        onFocus={searchable ? (event) => event.currentTarget.select() : undefined}
+        onClick={searchable ? (event) => event.currentTarget.select() : undefined}
+        nothingFoundMessage={searchable ? 'No matches' : 'No options available'}
         comboboxProps={{ zIndex: 55, withinPortal: true, offset: 6 }}
         onKeyDown={(event) => {
           if (event.key === 'Escape' && event.currentTarget.hasAttribute('data-expanded')) {

@@ -141,7 +141,7 @@ export function DataTable<T>({
                   <th
                     key={column.id}
                     className={cn(
-                      'typo-muted px-4 py-3 font-semibold tracking-wide uppercase',
+                      'typo-muted px-4 py-3 font-semibold tracking-wide whitespace-nowrap uppercase',
                       column.className,
                     )}
                   >

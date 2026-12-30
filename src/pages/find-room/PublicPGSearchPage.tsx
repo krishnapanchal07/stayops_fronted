@@ -194,11 +194,6 @@ export default function PublicPGSearchPage() {
         <ChevronRight size={12} />
         <span aria-current="page">Explore Rooms</span>
       </nav>
-      {properties.some((property) => property.isDemo) && (
-        <p className="mb-4 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text-secondary">
-          Fictional listings illustrate StayOps. Their photos, prices, availability, and map locations are for demonstration.
-        </p>
-      )}
       <DiscoveryCarousel
         onExplore={(amenity) => {
           if (amenity) update('amenities', [...new Set([...filters.amenities, amenity])]);

@@ -1,0 +1,94 @@
+/* Dark values for the colours landing.css sets by hand. Illustrations keep their own colours. */
+@media screen {
+  :root[data-mantine-color-scheme='dark'] {
+    .so-landing {
+      background: #0b1020;
+    }
+    .so-navbar {
+      background: #0b1020e8;
+    }
+    .so-navbar.is-scrolled {
+      background: #0b1020f2;
+      box-shadow: 0 4px 24px #00000059;
+    }
+    .so-landing :is(.so-eyebrow, em, .so-text-link, .so-step-icon, .so-icon, .so-operations-icon, .so-button-outline, .so-skip),
+    .so-landing :is(.so-explore-bar, .so-hero-note, .so-hero-small, .so-story-badge, .so-amenity-grid) svg,
+    .so-landing .so-operations-list > div > svg,
+    .so-landing .so-story-message strong,
+    .so-landing .so-listing-bottom a {
+      color: #a99ef5;
+    }
+    .so-explore-bar,
+    .so-floating,
+    .so-story-badge,
+    .so-feature,
+    .so-listing,
+    .so-operations-row,
+    .so-skip {
+      background: #141c2f;
+      border-color: #27324a;
+    }
+    .so-story,
+    .so-amenities,
+    .so-cta {
+      background: #101729;
+      border-color: #27324a;
+    }
+    .so-story-center,
+    .so-story-side {
+      border-color: #1c2740;
+    }
+    .so-story-center > span,
+    .so-story-side > span,
+    .so-available,
+    .so-illustration-label {
+      background: #141c2feb;
+    }
+    .so-orbit {
+      border-color: #2d3552;
+    }
+    .so-story-track,
+    .so-step-line {
+      background: #2d2a52;
+    }
+    .so-step-icon {
+      background: #141c2f;
+      border-color: #352f63;
+    }
+    .so-step-icon small {
+      border-color: #0b1020;
+    }
+    .so-tags > span {
+      background: #1c2740;
+      color: #c3bddb;
+    }
+    .so-listing-skeleton {
+      background: #1c2740;
+    }
+    .so-amenity-grid > div {
+      background: #141c2f;
+      border-color: #27324a;
+      color: #c3bddb;
+    }
+    .so-operations-art {
+      background: #171f38;
+      border-color: #2d3552;
+    }
+    .so-button-outline {
+      border-color: #4a4184;
+    }
+    .so-button-outline:hover {
+      background: #272352;
+    }
+    .so-cta-mark {
+      color: #272352;
+    }
+
+    @media (max-width: 767px) {
+      .so-menu-toggle,
+      .so-nav-links {
+        background: #141c2f;
+      }
+    }
+  }
+}

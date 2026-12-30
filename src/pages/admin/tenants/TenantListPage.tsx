@@ -1,4 +1,5 @@
 import { invitationMessage } from '@/types/accountInvitation';
+import { RecordCode } from '@/components/common/RecordCode';
 import { Card } from '@/components/common/Card';
 import { Dropdown } from '@/components/common/Dropdown';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -158,12 +159,19 @@ export function TenantListPage() {
       sortable: true,
       render: (row) => <span className="font-semibold text-text">{row.fullName}</span>,
     },
-    { id: 'tenantCode', header: 'Tenant ID', accessor: 'tenantCode', sortable: true },
+    {
+      id: 'tenantCode',
+      header: 'Tenant ID',
+      accessor: 'tenantCode',
+      sortable: true,
+      render: (row) => <RecordCode value={row.tenantCode} />,
+    },
     {
       id: 'room',
       header: 'Room / Bed',
       accessor: 'roomNumber',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (row) => (row.roomNumber ? `Room ${row.roomNumber}${row.bedLabel ? ` / ${row.bedLabel}` : ''}` : 'Unassigned'),
     },
     { id: 'property', header: 'Property', accessor: 'propertyName', sortable: true },
@@ -171,6 +179,7 @@ export function TenantListPage() {
       id: 'phone',
       header: 'Phone',
       accessor: 'phone',
+      className: 'whitespace-nowrap',
       render: (row) => formatPhone(row.phone),
     },
     {
@@ -178,6 +187,7 @@ export function TenantListPage() {
       header: 'Move-in Date',
       accessor: 'moveInDate',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (row) => formatShortDate(row.moveInDate),
     },
     {
@@ -245,7 +255,7 @@ export function TenantListPage() {
               <SearchInput
                 value={filters.query}
                 onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))}
-                placeholder="Search name, tenant ID, phone, email, room"
+                placeholder="Name, ID, phone, email, room"
                 aria-label="Search tenants"
               />
               <Select

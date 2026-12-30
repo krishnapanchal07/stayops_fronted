@@ -117,7 +117,7 @@ export default memo(function PGMap({
         {tileError && (
           <div
             role="status"
-            className="absolute right-3 bottom-16 left-3 z-[1000] rounded-xl border border-border bg-white/95 p-3 text-xs text-text-secondary shadow-sm"
+            className="absolute right-3 bottom-16 left-3 z-[1000] rounded-xl border border-border bg-surface/95 p-3 text-xs text-text-secondary shadow-sm"
           >
             Some map tiles could not load. Listings and property markers remain available.
             <button
@@ -133,7 +133,7 @@ export default memo(function PGMap({
           </div>
         )}
         {!mapped.length && (
-          <div className="pointer-events-none absolute inset-x-6 top-24 z-[1000] rounded-xl bg-white/95 p-4 text-center text-xs text-text-secondary shadow-sm">
+          <div className="pointer-events-none absolute inset-x-6 top-24 z-[1000] rounded-xl bg-surface/95 p-4 text-center text-xs text-text-secondary shadow-sm">
             No mapped properties match these filters. Properties without coordinates still appear in
             the list unless an area filter is active.
           </div>

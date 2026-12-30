@@ -15,7 +15,12 @@ export function summarizeTenants(tenants: Tenant[]): TenantSummary {
 }
 
 export function filterTenants(tenants: Tenant[], filters: TenantFilters): Tenant[] {
-  const query = filters.query.trim().toLowerCase();
+  const query = filters.query.trim().toLowerCase().replace(/\s+/g, ' ');
+  // Match phones only for phone-like input. Other text has no digits to compare,
+  // and every phone "includes" an empty string.
+  const phoneQuery = /^\+?[\d\s()-]+$/.test(query)
+    ? query.replace(/^\+91/, '').replace(/\D/g, '')
+    : '';
   const now = new Date();
   const cutoff =
     filters.moveInPeriod === '30'
@@ -31,7 +36,7 @@ export function filterTenants(tenants: Tenant[], filters: TenantFilters): Tenant
       !query ||
       tenant.fullName.toLowerCase().includes(query) ||
       tenant.tenantCode.toLowerCase().includes(query) ||
-      tenant.phone.replace(/\D/g, '').includes(query.replace(/\D/g, '')) ||
+      (phoneQuery !== '' && tenant.phone.replace(/\D/g, '').includes(phoneQuery)) ||
       tenant.email.toLowerCase().includes(query) ||
       (tenant.roomNumber ?? '').toLowerCase().includes(query);
 

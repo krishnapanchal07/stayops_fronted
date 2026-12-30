@@ -1,10 +1,11 @@
+import { RecordCode } from '@/components/common/RecordCode';
 import { Card } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 import { StatusPill } from '@/components/dashboard/StatusPill';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { DateInput } from '@/components/forms/DateInput';
-import { TextInput } from '@/components/forms/TextInput';
+import { SearchInput } from '@/components/forms/SearchInput';
 import { useFinanceTable } from '@/hooks/useFinanceTable';
 import { Select } from '@/components/forms/Select';
 import { DataTable } from '@/components/tables/DataTable';
@@ -56,10 +57,16 @@ export function MaintenanceTaskListPage() {
       header: 'Task ID',
       accessor: 'taskCode',
       sortable: true,
-      render: (row) => <span className="font-semibold">{row.taskCode}</span>,
+      render: (row) => <RecordCode value={row.taskCode} className="font-semibold" />,
     },
     { id: 'issue', header: 'Issue', accessor: 'title', sortable: true },
-    { id: 'complaint', header: 'Complaint', accessor: 'complaintCode', sortable: true },
+    {
+      id: 'complaint',
+      header: 'Complaint',
+      accessor: 'complaintCode',
+      sortable: true,
+      render: (row) => <RecordCode value={row.complaintCode} />,
+    },
     { id: 'room', header: 'Room', accessor: 'roomNumber', sortable: true },
     {
       id: 'priority',
@@ -73,6 +80,7 @@ export function MaintenanceTaskListPage() {
       header: 'Due',
       accessor: 'dueDate',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (row) => <span title={formatDateTime(row.dueDate)}>{formatShortDate(row.dueDate)}</span>,
     },
     {
@@ -108,7 +116,15 @@ export function MaintenanceTaskListPage() {
 
       {(status !== 'error' || table.data) ? (
         <div className="space-y-5">
-          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-5">
+            <SearchInput
+              label="Search"
+              name="taskSearch"
+              aria-label="Search tasks"
+              placeholder="Task ID, issue, room"
+              value={table.search}
+              onChange={(event) => table.setSearch(event.target.value)}
+            />
             <Select
               label="Status"
               name="status"
@@ -157,7 +173,6 @@ export function MaintenanceTaskListPage() {
             />
           </div>
 
-          <TextInput name="taskSearch" label="Search tasks" value={table.search} onChange={(event) => table.setSearch(event.target.value)} />
             <DataTable
               columns={columns}
               data={table.data?.items ?? []}

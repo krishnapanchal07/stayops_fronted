@@ -3,10 +3,10 @@ import { cn } from '@/utils/cn';
 import type { ReactNode } from 'react';
 
 const styles: Record<BadgeVariant, string> = {
-  success: 'bg-success-soft text-green-700',
-  warning: 'bg-warning-soft text-amber-700',
-  danger: 'bg-danger-soft text-red-700',
-  info: 'bg-info-soft text-blue-700',
+  success: 'bg-success-soft text-green-700 dark:text-green-300',
+  warning: 'bg-warning-soft text-amber-700 dark:text-amber-300',
+  danger: 'bg-danger-soft text-red-700 dark:text-red-300',
+  info: 'bg-info-soft text-blue-700 dark:text-blue-300',
   muted: 'bg-background text-muted',
   primary: 'bg-primary-soft text-primary',
 };

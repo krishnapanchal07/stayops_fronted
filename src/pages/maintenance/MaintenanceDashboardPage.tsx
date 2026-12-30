@@ -1,3 +1,4 @@
+import { RecordCode } from '@/components/common/RecordCode';
 import { Card, CardHeader } from '@/components/common/Card';
 import { PageHeader } from '@/components/common/PageHeader';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
@@ -60,7 +61,9 @@ export function MaintenanceDashboardPage() {
                 <tbody>
                   {data.recentTasks.map((item) => (
                     <tr key={item.id} className="border-t border-border text-sm">
-                      <td className="py-3 font-medium">{item.id}</td>
+                      <td className="py-3 pr-3 font-medium">
+                        <RecordCode value={item.id} />
+                      </td>
                       <td className="py-3">{item.title}</td>
                       <td className="py-3 text-muted">{item.room}</td>
                       <td className="py-3">

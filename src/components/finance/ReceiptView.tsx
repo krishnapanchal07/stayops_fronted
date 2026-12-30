@@ -9,7 +9,7 @@ interface ReceiptViewProps {
 
 export function ReceiptView({ payment }: ReceiptViewProps) {
   return (
-    <div id="stayops-receipt" className="rounded-2xl border border-border bg-white p-6 text-text [overflow-wrap:anywhere]">
+    <div id="stayops-receipt" className="rounded-2xl border border-border bg-surface p-6 text-text [overflow-wrap:anywhere]">
       <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
         <div>
           <Logo />

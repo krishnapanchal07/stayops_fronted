@@ -33,13 +33,13 @@ export const PGListingCard = memo(function PGListingCard({
       <div className="flex flex-col sm:flex-row">
         <div className="relative shrink-0 sm:w-54 xl:w-60">
           <DiscoveryImage image={pg.image} name={pg.name} className="h-48 sm:h-full sm:min-h-60" />
-          <span className="absolute top-3 left-3 rounded-md bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-primary shadow-sm">
+          <span className="absolute top-3 left-3 rounded-md bg-surface/95 px-2.5 py-1 text-[10px] font-semibold text-primary shadow-sm">
             {PROPERTY_TYPE_LABELS[pg.type]}
           </span>
         </div>
         <div className="min-w-0 flex-1 p-5">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-green-700">
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-green-700 dark:text-green-300">
               <Check size={12} /> {pg.availableBedCount ? 'Beds available' : 'No available rooms yet'}
             </span>
             <span className="text-[10px] text-text-secondary">

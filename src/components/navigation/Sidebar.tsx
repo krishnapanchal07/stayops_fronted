@@ -63,7 +63,10 @@ export function Sidebar({ role, permissions, onNavigate, mobile = false }: Sideb
       </div>
 
       <nav
-        className="sidebar-scroll flex-1 overflow-x-hidden overflow-y-auto px-3 py-2"
+        className={cn(
+          'sidebar-scroll flex-1 overflow-x-hidden overflow-y-auto px-3 py-2',
+          collapsed && '[scrollbar-width:none]',
+        )}
         aria-label="Primary"
       >
         {groups.map((group) => (

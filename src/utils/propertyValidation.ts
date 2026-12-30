@@ -18,6 +18,7 @@ export function emptyPropertyForm(): PropertyFormValues {
     email: '',
     description: '',
     amenities: [],
+    rules: [],
     status: 'ACTIVE',
   };
 }
@@ -39,6 +40,7 @@ export function toPropertyFormValues(values: PropertyFormValues): PropertyFormVa
     email: values.email,
     description: values.description,
     amenities: [...values.amenities],
+    rules: [...(values.rules ?? [])],
     status: values.status,
   };
 }
@@ -95,6 +97,13 @@ export function validatePropertyForm(values: PropertyFormValues): PropertyFormEr
     errors.description = 'Keep the description under 500 characters.';
   }
 
+  const rules = filledRules(values.rules);
+  if (rules.length > 20) {
+    errors.rules = 'Add at most 20 rules.';
+  } else if (rules.some((rule) => rule.length > 200)) {
+    errors.rules = 'Keep each rule under 200 characters.';
+  }
+
   if ((values.latitude == null) !== (values.longitude == null)) errors.latitude = 'Provide both coordinates or leave both blank.';
   if (values.latitude != null && (!Number.isFinite(values.latitude) || Math.abs(values.latitude) > 85.05112878)) errors.latitude = 'Latitude must be between -85.05112878 and 85.05112878.';
   if (values.longitude != null && (!Number.isFinite(values.longitude) || Math.abs(values.longitude) > 180)) errors.longitude = 'Longitude must be between -180 and 180.';
@@ -112,5 +121,11 @@ export function normalizedPropertyForm(values: PropertyFormValues): PropertyForm
     contactNumber: values.contactNumber.replace(/\D/g, ''),
     email: values.email.trim(),
     description: values.description.trim(),
+    rules: filledRules(values.rules),
   };
+}
+
+/** The form holds one entry per typed line; blank lines are not rules. */
+function filledRules(rules: string[] = []): string[] {
+  return rules.map((rule) => rule.trim()).filter(Boolean);
 }

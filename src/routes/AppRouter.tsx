@@ -5,6 +5,7 @@ import { lazy, Suspense } from 'react';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { ForbiddenPage } from '@/pages/common/ForbiddenPage';
 import { NotFoundPage } from '@/pages/common/NotFoundPage';
+import { PayReturnPage } from '@/pages/public/PayReturnPage';
 import { FindRoomDetailsPage } from '@/pages/find-room/FindRoomDetailsPage';
 import { authRoutes } from '@/routes/authRoutes';
 import { dashboardRoutes } from '@/routes/dashboardRoutes';
@@ -48,6 +49,7 @@ export function AppRouter() {
     {
       element: <PublicLayout />,
       children: [
+        { path: PATHS.payReturn, element: <PayReturnPage /> },
         { path: PATHS.forbidden, element: <ForbiddenPage /> },
         { path: PATHS.notFound, element: <NotFoundPage /> },
       ],

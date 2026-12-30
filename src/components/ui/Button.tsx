@@ -4,8 +4,8 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-white hover:bg-primary-dark shadow-sm',
-  secondary: 'bg-white text-primary border border-primary hover:bg-primary-soft',
-  outline: 'bg-white text-text border border-border hover:bg-background',
+  secondary: 'bg-surface text-primary border border-primary hover:bg-primary-soft',
+  outline: 'bg-surface text-text border border-border hover:bg-background',
   ghost: 'bg-transparent text-primary hover:bg-primary-soft',
   danger: 'bg-danger text-white hover:bg-red-600 shadow-sm',
   success: 'bg-success text-white hover:bg-green-600 shadow-sm',
@@ -28,7 +28,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function Button({
   variant = 'primary',
-  size = 'md',
+  // Filter buttons sit in a row with fields, so they default to the field height.
+  size = variant === 'filter' ? 'sm' : 'md',
   leftIcon,
   rightIcon,
   fullWidth,

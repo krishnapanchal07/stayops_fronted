@@ -71,3 +71,29 @@
     transition: none;
   }
 }
+
+@media screen {
+  :root[data-mantine-color-scheme='dark'] {
+    /* Turn the light map tiles into a dark map while keeping water blue and parks green. */
+    .stayops-discovery-map .leaflet-tile-pane {
+      filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+    }
+
+    .stayops-discovery-map .stayops-price-marker > span {
+      background: var(--color-surface);
+      color: #c4bcf8;
+    }
+
+    .stayops-discovery-map .stayops-price-marker.is-highlighted > span {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .stayops-discovery-map .leaflet-control-attribution,
+    .stayops-discovery-map .leaflet-bar a {
+      background: var(--color-surface);
+      border-color: var(--color-border);
+      color: var(--color-text);
+    }
+  }
+}

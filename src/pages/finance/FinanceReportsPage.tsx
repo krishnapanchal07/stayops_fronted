@@ -62,6 +62,9 @@ export function ReportsPage() {
         header: column.header,
         accessor: 'label' as const,
         sortable: true,
+        className: ['month', 'due', 'amount', 'billed', 'collected'].includes(column.id)
+          ? 'whitespace-nowrap'
+          : undefined,
         render: (row) => String(row.values[column.id] ?? '—'),
       })),
     [data?.columns],

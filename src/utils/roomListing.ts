@@ -1,8 +1,6 @@
 import { BedStatus, RoomStatus, SHARING_TYPE_LABELS, type Room } from '@/types/room';
 import { RentRange, type AvailableBedListing, type FindRoomFilters } from '@/types/inquiry';
 
-export const DEFAULT_ROOM_POLICIES: string[] = []; // Property policies have not been configured.
-
 export const emptyFindRoomFilters = (): FindRoomFilters => ({
   query: '',
   propertyId: '',

@@ -19,13 +19,13 @@ export const financeList = <T>(path: string, filters: FinanceQuery = {}) =>
   workflowList<T>(financeUrl(path, filters));
 const submissions = new Map<string, string>();
 /** Keep the key after a failed/ambiguous request so retry cannot duplicate a commit. */
-export async function financeCreate<T>(path: string, values: unknown): Promise<T> {
+export async function financeCreate<T>(path: string, values: unknown, timeout?: number): Promise<T> {
   const signature = `${path}:${JSON.stringify(values)}`;
   const key = submissions.get(signature) ?? crypto.randomUUID();
   submissions.set(signature, key);
   const result = await workflowRequest<T>('post', `/finance/${path}`, values, {
     'Idempotency-Key': key,
-  });
+  }, timeout);
   submissions.delete(signature);
   return result;
 }

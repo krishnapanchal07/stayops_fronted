@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { RecordCode } from '@/components/common/RecordCode';
 import { PageHeader } from '@/components/common/PageHeader';
-import { Card, CardHeader } from '@/components/common/Card';
+import { Card } from '@/components/common/Card';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { StatusPill } from '@/components/dashboard/StatusPill';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { Select } from '@/components/forms/Select';
+import { SearchInput } from '@/components/forms/SearchInput';
 import { TextInput } from '@/components/forms/TextInput';
 import { DataTable } from '@/components/tables/DataTable';
 import { Button } from '@/components/ui/Button';
@@ -68,14 +70,22 @@ export function TenantPaymentsPage() {
       header: 'Date',
       accessor: 'date',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (r) => formatShortDate(r.date),
     },
-    { id: 'description', header: 'Description', accessor: 'description' },
+    {
+      id: 'description',
+      header: 'Description',
+      accessor: 'description',
+      // A payment row is described as "Payment <ID>", which is long enough to wrap.
+      render: (r) => (r.payment ? <RecordCode value={r.description} /> : r.description),
+    },
     {
       id: 'billingPeriod',
       header: 'Month',
       accessor: 'billingPeriod',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (r) => formatBillingPeriod(r.billingPeriod),
     },
     {
@@ -91,7 +101,13 @@ export function TenantPaymentsPage() {
       render: (r) => r.method ? `${PAYMENT_METHOD_LABELS[r.method]}${r.payment?.isTest ? ' · Razorpay Test Mode' : ''}` : '—',
     },
     { id: 'status', header: 'Status', render: (r) => <StatusPill value={r.statusLabel} /> },
-    { id: 'invoiceNumber', header: 'Invoice', accessor: 'invoiceNumber', sortable: true },
+    {
+      id: 'invoiceNumber',
+      header: 'Invoice',
+      accessor: 'invoiceNumber',
+      sortable: true,
+      render: (r) => <RecordCode value={r.invoiceNumber} />,
+    },
     {
       id: 'actions',
       header: 'Actions',
@@ -168,7 +184,15 @@ export function TenantPaymentsPage() {
               </Button>
             ))}
           </div>
-          <div className="mb-4 grid gap-3 sm:grid-cols-3">
+          <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <SearchInput
+              label="Search"
+              name="tenantLedgerSearch"
+              aria-label="Search payments"
+              placeholder="Invoice, payment ID, details"
+              value={ledger.search}
+              onChange={(e) => ledger.setSearch(e.target.value)}
+            />
             <TextInput
               label="Billing Month"
               name="tenantBillingMonth"
@@ -209,12 +233,6 @@ export function TenantPaymentsPage() {
               onChange={(selectedValue) => setMethod(selectedValue)}
             />
           </div>
-          <TextInput
-            label="Search payments"
-            name="tenantLedgerSearch"
-            value={ledger.search}
-            onChange={(e) => ledger.setSearch(e.target.value)}
-          />
           <DataTable
             columns={columns}
             data={ledger.data?.items ?? []}
@@ -254,21 +272,33 @@ export function TenantPaymentsPage() {
           />
         </Card>
         <Card>
-          <CardHeader title="My Invoices" />
-          <TextInput
-            label="Search invoices"
-            name="tenantInvoiceSearch"
-            value={invoices.search}
-            onChange={(e) => invoices.setSearch(e.target.value)}
-          />
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="typo-subtitle">My Invoices</h2>
+            <div className="w-full sm:w-80">
+              <SearchInput
+                name="tenantInvoiceSearch"
+                aria-label="Search invoices"
+                placeholder="Search invoice ID or room"
+                value={invoices.search}
+                onChange={(e) => invoices.setSearch(e.target.value)}
+              />
+            </div>
+          </div>
           <DataTable<Invoice>
             columns={[
-              { id: 'invoiceNumber', header: 'Invoice', accessor: 'invoiceNumber', sortable: true },
+              {
+                id: 'invoiceNumber',
+                header: 'Invoice',
+                accessor: 'invoiceNumber',
+                sortable: true,
+                render: (r) => <RecordCode value={r.invoiceNumber} />,
+              },
               { id: 'propertyName', header: 'Property', accessor: 'propertyName' },
-              { id: 'dueDate', header: 'Due date', render: (r) => formatShortDate(r.dueDate) },
+              { id: 'dueDate', header: 'Due date', className: 'whitespace-nowrap', render: (r) => formatShortDate(r.dueDate) },
               {
                 id: 'billingPeriod',
                 header: 'Billing month',
+                className: 'whitespace-nowrap',
                 render: (r) => formatBillingPeriod(r.billingPeriod),
               },
               { id: 'total', header: 'Total', render: (r) => formatINR(r.total) },

@@ -13,6 +13,10 @@ const theme = createTheme({
   primaryShade: 7,
   defaultRadius: 'md',
   fontFamily: 'var(--font-sans)',
+  colors: {
+    // Mantine's dark greys, swapped for the app's navy so inputs and popovers match.
+    dark: ['#e6eaf2', '#b9c2d6', '#9ba7bd', '#66728c', '#27324a', '#1c2740', '#141c2f', '#0b1020', '#080c18', '#05070f'],
+  },
 });
 
 // Dispatch once outside React effects, including in StrictMode.
@@ -22,7 +26,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Provider store={store}>
       <BrowserRouter>
-        <MantineProvider theme={theme} forceColorScheme="light">
+        <MantineProvider theme={theme} defaultColorScheme="light">
           <App />
         </MantineProvider>
       </BrowserRouter>

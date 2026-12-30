@@ -5,6 +5,8 @@ import type { InputHTMLAttributes } from 'react';
 
 interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   pill?: boolean;
+  /** Visible heading above the box, for filter rows whose other fields have one. */
+  label?: string;
 }
 
 export function SearchInput({ pill = false, className, ...props }: SearchInputProps) {

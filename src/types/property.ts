@@ -88,6 +88,7 @@ export interface PropertyImage {
   variants: Record<string, {width:number;height:number;bytes:number}>;
 }
 export interface PropertyMetadata {
+  rules?: string[];
   ownerUserId?: string | null;
   latitude?: number | null;
   longitude?: number | null;

@@ -48,7 +48,7 @@ export const dashboardService = {
           id: 'revenue',
           label: 'Monthly Revenue',
           value: formatINR(overview.thisMonthCollected),
-          hint: `Test Mode applied this month: ${formatINR(overview.thisMonthTestCollected)}`,
+          hint: `Includes Test Mode: ${formatINR(overview.thisMonthTestCollected)}`,
           tone: 'success',
         },
       ],
@@ -123,7 +123,7 @@ export const dashboardService = {
           id: 'collection',
           label: 'Actual Collections',
           value: formatINR(overview.collected),
-          hint: `Test Mode applied: ${formatINR(overview.testCollected)}`,
+          hint: `Includes Test Mode: ${formatINR(overview.testCollected)}`,
           tone: 'success',
         },
         {

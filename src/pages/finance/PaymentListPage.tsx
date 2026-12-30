@@ -1,3 +1,4 @@
+import { RecordCode } from '@/components/common/RecordCode';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Card, CardHeader } from '@/components/common/Card';
 import { Dropdown } from '@/components/common/Dropdown';
@@ -36,7 +37,7 @@ import { formatINR, formatShortDate } from '@/utils/format';
 import { MoreHorizontal, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useFinanceTable } from '@/hooks/useFinanceTable';
-import { TextInput } from '@/components/forms/TextInput';
+import { SearchInput } from '@/components/forms/SearchInput';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { razorpayService } from '@/services/finance/razorpayService';
 
@@ -73,7 +74,13 @@ export function PaymentListPage() {
   const filtered = data?.items ?? [];
 
   const columns: DataTableColumn<Payment>[] = [
-    { id: 'paymentNumber', header: 'Payment ID', accessor: 'paymentNumber', sortable: true },
+    {
+      id: 'paymentNumber',
+      header: 'Payment ID',
+      accessor: 'paymentNumber',
+      sortable: true,
+      render: (row) => <RecordCode value={row.paymentNumber} />,
+    },
     { id: 'tenantName', header: 'Tenant', accessor: 'tenantName', sortable: true },
     { id: 'propertyName', header: 'Property', accessor: 'propertyName', sortable: true },
     {
@@ -82,8 +89,14 @@ export function PaymentListPage() {
       accessor: 'roomNumber',
       render: (row) => row.roomNumber ?? '—',
     },
-    { id: 'invoiceNumber', header: 'Invoice', accessor: 'invoiceNumber', sortable: true },
-    { id: 'source', header: 'Source', render: (row) => row.isTest ? 'Razorpay Test Mode' : 'Manual' },
+    {
+      id: 'invoiceNumber',
+      header: 'Invoice',
+      accessor: 'invoiceNumber',
+      sortable: true,
+      render: (row) => <RecordCode value={row.invoiceNumber} />,
+    },
+    { id: 'source', header: 'Source', className: 'whitespace-nowrap', render: (row) => row.isTest ? 'Razorpay Test Mode' : 'Manual' },
     { id: 'reference', header: 'Reference', render: (row) => row.reference || '—' },
     {
       id: 'amount',
@@ -103,6 +116,7 @@ export function PaymentListPage() {
       header: 'Date',
       accessor: 'paymentDate',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (row) => formatShortDate(row.paymentDate),
     },
     {
@@ -185,7 +199,7 @@ export function PaymentListPage() {
                   id: 'collected',
                   label: 'Actual Collections',
                   value: formatINR(summary?.collected ?? 0),
-                  hint: `Test Mode applied: ${formatINR(summary.testCollected)}`,
+                  hint: `Includes Test Mode: ${formatINR(summary.testCollected)}`,
                   tone: 'success',
                 }}
               />
@@ -235,7 +249,15 @@ export function PaymentListPage() {
             </Card>
           ) : null}
 
-          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
+            <SearchInput
+              label="Search"
+              name="paymentSearch"
+              aria-label="Search payments"
+              placeholder="Payment ID, tenant, invoice"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
             <Select
               label="Property"
               name="propertyId"
@@ -337,12 +359,6 @@ export function PaymentListPage() {
           </div>
 
           <Card>
-            <TextInput
-              label="Search"
-              name="financeSearch"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
             <CardHeader title="Transactions" />
             <DataTable
               columns={columns}

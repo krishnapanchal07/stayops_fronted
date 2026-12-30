@@ -4,10 +4,10 @@ import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 const styles: Record<AlertVariant, string> = {
-  success: 'bg-success-soft text-green-800',
-  warning: 'bg-warning-soft text-amber-800',
-  danger: 'bg-danger-soft text-red-800',
-  info: 'bg-info-soft text-blue-800',
+  success: 'bg-success-soft text-green-800 dark:text-green-200',
+  warning: 'bg-warning-soft text-amber-800 dark:text-amber-200',
+  danger: 'bg-danger-soft text-red-800 dark:text-red-200',
+  info: 'bg-info-soft text-blue-800 dark:text-blue-200',
 };
 
 const icons: Record<AlertVariant, ReactNode> = {

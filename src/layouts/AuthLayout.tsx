@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Logo } from '@/components/common/Logo';
 import { BuildingIllustration } from '@/assets/BuildingIllustration';
 import { appConfig } from '@/config/app';
@@ -18,7 +19,8 @@ export function AuthLayout({ wide = false }: { wide?: boolean }) {
         <p className="max-w-sm text-sm text-white/75">{appConfig.description}</p>
       </section>
 
-      <section className={wide ? 'flex items-center justify-center px-5 py-5 sm:px-10 lg:py-3' : 'flex items-center justify-center px-5 py-10 sm:px-10'}>
+      <section className={wide ? 'relative flex items-center justify-center px-5 py-5 sm:px-10 lg:py-3' : 'relative flex items-center justify-center px-5 py-10 sm:px-10'}>
+        <ThemeToggle className="absolute top-3 right-3" />
         <div className={wide ? 'w-full max-w-xl' : 'w-full max-w-md'}>
           <div className={wide ? 'mb-5 lg:hidden' : 'mb-8 lg:hidden'}>
             <Logo />

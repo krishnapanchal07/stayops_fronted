@@ -113,7 +113,7 @@ export function DiscoveryAmenityChips({
                   }
                   classNames={{
                     input: 'peer sr-only',
-                    label: `relative flex min-h-24 h-full cursor-pointer items-center rounded-xl border p-3 text-xs transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${checked ? 'border-primary bg-primary-soft text-primary-dark' : 'border-border hover:border-primary/50 hover:bg-primary-soft/40'}`,
+                    label: `relative flex min-h-24 h-full cursor-pointer items-center rounded-xl border p-3 text-xs transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${checked ? 'border-primary bg-primary-soft text-primary-dark dark:text-violet-200' : 'border-border hover:border-primary/50 hover:bg-primary-soft/40'}`,
                   }}
                 >
                   <span className="flex flex-col items-start gap-2">

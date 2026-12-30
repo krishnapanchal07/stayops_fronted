@@ -12,6 +12,15 @@
 @import '@mantine/core/styles/Combobox.layer.css';
 @import 'tailwindcss';
 
+/* `dark:` follows the in-app switch. Screen only, so printing stays black on white. */
+@custom-variant dark {
+  @media screen {
+    &:where([data-mantine-color-scheme='dark'], [data-mantine-color-scheme='dark'] *) {
+      @slot;
+    }
+  }
+}
+
 /*
   StayOps design tokens — sourced from the approved Phase 1 Part 1 UI reference.
   Prefer these theme tokens over arbitrary hex values in components.
@@ -202,5 +211,45 @@
     font-weight: 500;
     line-height: 1.4;
     color: var(--color-muted);
+  }
+}
+
+/*
+  Dark mode. Mantine sets data-mantine-color-scheme on <html>; overriding the tokens re-colours
+  every utility that uses them.
+*/
+@media screen {
+  :root[data-mantine-color-scheme='dark'] {
+    /* Native date pickers and scrollbars follow too. */
+    color-scheme: dark;
+    --color-background: #0b1020;
+    --color-surface: #141c2f;
+    --color-input: #0f1729;
+    --color-text: #e6eaf2;
+    --color-text-secondary: #9ba7bd;
+    --color-muted: #9ba7bd;
+    --color-border: #27324a;
+    --color-primary-soft: #272352;
+    --color-primary-muted: #4a4184;
+    --color-success-soft: #12331f;
+    --color-warning-soft: #3a2c10;
+    --color-danger-soft: #3c1a20;
+    --color-info-soft: #15294b;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+    --shadow-overlay: 0 16px 40px rgb(0 0 0 / 0.5);
+  }
+
+  /* The brand purple is too dim as text on navy; buttons keep the original shade. */
+  :root[data-mantine-color-scheme='dark'] :is(.text-primary, .hover\:text-primary:hover) {
+    color: #a99ef5;
+  }
+
+  /* The same frosted glass, in a quieter slate so it sits calmly on the navy page. */
+  :root[data-mantine-color-scheme='dark'] .sidebar-glass {
+    border-color: rgb(148 163 184 / 0.18);
+    background: linear-gradient(160deg, rgb(56 70 112 / 0.36), rgb(22 31 56 / 0.5));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 8px 24px rgb(0 0 0 / 0.35);
   }
 }

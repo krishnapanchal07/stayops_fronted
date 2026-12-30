@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Logo } from '@/components/common/Logo';
 import { useAuth } from '@/hooks/useAuth';
 import { PATHS, getHomePath } from '@/routes/paths';
@@ -39,6 +40,7 @@ export function DiscoveryLayout() {
             aria-label="Account navigation"
             className="flex items-center gap-4 text-sm font-medium"
           >
+            <ThemeToggle />
             {isAuthenticated && role ? (
               <Link
                 to={getHomePath(role)}

@@ -16,6 +16,21 @@
       rel="stylesheet"
     />
     <title>StayOps</title>
+    <style>
+      html[data-mantine-color-scheme='dark'] {
+        background: #0b1020;
+      }
+    </style>
+    <script>
+      // Apply a saved dark mode before the app loads, so the page does not flash white.
+      try {
+        if (localStorage.getItem('mantine-color-scheme-value') === 'dark') {
+          document.documentElement.setAttribute('data-mantine-color-scheme', 'dark');
+        }
+      } catch {
+        /* Storage is blocked: stay light. */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

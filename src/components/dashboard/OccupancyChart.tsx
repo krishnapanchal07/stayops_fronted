@@ -38,7 +38,7 @@ export function OccupancyChart({ percent, occupied, vacant, slices }: OccupancyC
                 stroke="none"
               >
                 <Cell fill={colorTokens.primary} />
-                <Cell fill={colorTokens.primaryMuted} />
+                <Cell fill="var(--color-primary-muted)" />
               </Pie>
             </PieChart>
           </ResponsiveContainer>

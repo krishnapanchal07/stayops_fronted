@@ -37,7 +37,7 @@ export function TenantDashboardPage() {
   }, [userId]);
   const { data, status, error, reload } = useAsyncResource(loader);
 
-  const paidPercent = data?.rent.total ? Math.min(100,Math.round((data.rent.paid+data.rent.testPaid)/data.rent.total*100)) : 0;
+  const paidPercent = data?.rent.total ? Math.min(100,Math.round(data.rent.paid/data.rent.total*100)) : 0;
 
   return (
     <div>
@@ -86,7 +86,7 @@ export function TenantDashboardPage() {
                   <p className="mt-1 font-semibold text-danger">{formatINR(data.rent.due)}</p>
                 </div>
               </div>
-              {data.rent.testPaid > 0 ? <p className="typo-helper mt-2">Test Mode applied this month: {formatINR(data.rent.testPaid)}</p> : null}
+              {data.rent.testPaid > 0 ? <p className="typo-helper mt-2">Paid includes Test Mode: {formatINR(data.rent.testPaid)}</p> : null}
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-primary-soft">
                 <div className="h-full rounded-full bg-primary" style={{ width: `${paidPercent}%` }} />
               </div>

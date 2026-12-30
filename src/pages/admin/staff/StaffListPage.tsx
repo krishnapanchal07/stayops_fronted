@@ -134,7 +134,7 @@ export function StaffListPage() {
         </div>
       ),
     },
-    { id: 'code', header: 'Employee ID', accessor: 'employeeCode', sortable: true },
+    { id: 'code', header: 'Employee ID', accessor: 'employeeCode', sortable: true, className: 'whitespace-nowrap' },
     {
       id: 'role',
       header: 'Role',
@@ -159,6 +159,7 @@ export function StaffListPage() {
       id: 'phone',
       header: 'Phone',
       accessor: 'phone',
+      className: 'whitespace-nowrap',
       render: (row) => formatPhone(row.phone),
     },
     {
@@ -230,7 +231,7 @@ export function StaffListPage() {
               <SearchInput
                 value={filters.query}
                 onChange={(event) => setFilterValues((current) => ({ ...current, query: event.target.value }))}
-                placeholder="Search name, employee ID, email, phone"
+                placeholder="Name, ID, email, phone"
                 aria-label="Search staff"
               />
               <Select

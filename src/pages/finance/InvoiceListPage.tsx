@@ -1,4 +1,5 @@
 import { formatBillingPeriod } from '@/utils/financeCalc';
+import { RecordCode } from '@/components/common/RecordCode';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Card, CardHeader } from '@/components/common/Card';
 import { Dropdown } from '@/components/common/Dropdown';
@@ -27,6 +28,7 @@ import { formatINR, formatShortDate } from '@/utils/format';
 import { MoreHorizontal, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useFinanceTable } from '@/hooks/useFinanceTable';
+import { SearchInput } from '@/components/forms/SearchInput';
 import { TextInput } from '@/components/forms/TextInput';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -58,13 +60,20 @@ export function InvoiceListPage() {
   const filtered = data?.items ?? [];
 
   const columns: DataTableColumn<Invoice>[] = [
-    { id: 'invoiceNumber', header: 'Invoice', accessor: 'invoiceNumber', sortable: true },
+    {
+      id: 'invoiceNumber',
+      header: 'Invoice',
+      accessor: 'invoiceNumber',
+      sortable: true,
+      render: (row) => <RecordCode value={row.invoiceNumber} />,
+    },
     { id: 'tenantName', header: 'Tenant', accessor: 'tenantName', sortable: true },
     { id: 'propertyName', header: 'Property', accessor: 'propertyName', sortable: true },
     {
       id: 'billingPeriod',
       header: 'Month',
       accessor: 'billingPeriod',
+      className: 'whitespace-nowrap',
       render: (row) => formatBillingPeriod(row.billingPeriod),
     },
     {
@@ -91,6 +100,7 @@ export function InvoiceListPage() {
       header: 'Due date',
       accessor: 'dueDate',
       sortable: true,
+      className: 'whitespace-nowrap',
       render: (row) => formatShortDate(row.dueDate),
     },
     {
@@ -113,6 +123,23 @@ export function InvoiceListPage() {
               label: 'View',
               onSelect: () => navigate(invoiceDetailPath(scope, row.id)),
             },
+            ...(canCreate && row.outstandingAmount > 0 && row.status !== InvoiceStatus.CANCELLED
+              ? [
+                  {
+                    id: 'pay-link',
+                    label: 'Email pay link',
+                    onSelect: async () => {
+                      try {
+                        const link = await financeService.emailPayLink(row.id);
+                        if (link.status === 'SENT') toast('success', 'Pay link emailed', link.email ?? row.invoiceNumber);
+                        else toast('error', 'Pay link not sent', link.detail);
+                      } catch (cause) {
+                        toast('error', 'Pay link not sent', cause instanceof Error ? cause.message : 'Please try again.');
+                      }
+                    },
+                  },
+                ]
+              : []),
             ...(canCreate && row.paidAmount === 0 && row.status !== InvoiceStatus.CANCELLED
               ? [
                   {
@@ -247,7 +274,15 @@ export function InvoiceListPage() {
             </div>
           ) : null}
 
-          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 sm:grid-cols-2 xl:grid-cols-5">
+            <SearchInput
+              label="Search"
+              name="invoiceSearch"
+              aria-label="Search invoices"
+              placeholder="Invoice, tenant, room"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
             <Select
               label="Property"
               name="propertyId"
@@ -310,12 +345,6 @@ export function InvoiceListPage() {
           </div>
 
           <Card>
-            <TextInput
-              label="Search"
-              name="financeSearch"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
             <CardHeader title="Invoice register" />
             <DataTable
               columns={columns}
@@ -338,7 +367,10 @@ export function InvoiceListPage() {
             setSaving(true);
             try {
               const created = await financeService.createInvoice(values);
-              toast('success', 'Invoice created', created.invoiceNumber);
+              const { status: emailed, detail, email } = created.payLink;
+              if (emailed === 'SENT') toast('success', 'Invoice created and emailed', `Pay link sent to ${email}`);
+              else if (emailed === 'EXISTING') toast('success', 'Invoice created', created.invoiceNumber);
+              else toast('warning', 'Invoice created, pay link not emailed', detail);
               setCreateOpen(false);
               reload();
               reloadSummary();
